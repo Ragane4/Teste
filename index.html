@@ -1,1252 +1,607 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KETRIKY — Streaming Madagascar</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Outfit -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            ketriky: {
-              bg: '#0a0a0d',
-              surface: '#121218',
-              card: '#1a1a24',
-              red: '#e50914',
-              redHover: '#f40612',
-              gold: '#d4af37',
-              muted: '#9ca3af'
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Outfit', 'Inter', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    html, body {
-      background-color: #0a0a0d;
-      color: #f3f4f6;
-      font-family: 'Inter', sans-serif;
+    :root {
+      --bg: #09090c;
+      --surface: #13131a;
+      --surface-hover: #1d1d27;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --red: #e50914;
+      --gold: #d4af37;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
       overflow-x: hidden;
     }
 
-    /* Hide scrollbar for horizontal carousels */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Smooth card hover zoom */
-    .media-card {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-    }
-    .media-card:hover {
-      transform: translateY(-4px) scale(1.03);
-      box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 175, 55, 0.28);
-      z-index: 20;
+    /* HEADER */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 4%;
+      background: linear-gradient(to bottom, rgba(9,9,12,0.95), rgba(9,9,12,0.6), transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
     }
 
-    /* Hero bottom & side gradients */
-    .hero-gradient {
-      background: linear-gradient(90deg, rgba(10,10,13,0.96) 0%, rgba(10,10,13,0.72) 45%, rgba(10,10,13,0.18) 100%),
-                  linear-gradient(0deg, #0a0a0d 0%, rgba(10,10,13,0.35) 35%, rgba(10,10,13,0.65) 100%);
+    .nav-left { display: flex; align-items: center; gap: 28px; }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--red);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .logo span {
+      font-size: 0.65rem;
+      background: var(--gold);
+      color: #000;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
     }
 
-    /* Subtle glass header */
-    .nav-scrolled {
-      background-color: rgba(10, 10, 13, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+    nav { display: flex; gap: 18px; }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
     }
+    nav button:hover, nav button.active { color: var(--text); font-weight: 700; }
 
-    /* Custom player range bar */
-    input[type="range"].player-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      background: rgba(255, 255, 255, 0.22);
-      height: 5px;
-      border-radius: 9999px;
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .search-input {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      width: 170px;
       outline: none;
     }
-    input[type="range"].player-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #e50914;
+    .search-input:focus { border-color: var(--gold); width: 210px; transition: width 0.2s; }
+
+    .eco-btn {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--gold);
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.3);
+    }
+    .eco-btn.active { background: var(--gold); color: #000; }
+
+    .account-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    /* Modal fade animation */
-    @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.96) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+    /* HERO */
+    .hero {
+      position: relative;
+      height: 72vh;
+      min-height: 460px;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 4% 64px;
+      background-size: cover;
+      background-position: center;
+      margin-bottom: 18px;
     }
-    .animate-modal {
-      animation: modalIn 0.22s ease-out forwards;
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, var(--bg) 6%, rgba(9,9,12,0.55) 55%, rgba(9,9,12,0.3) 100%),
+                  linear-gradient(to right, rgba(9,9,12,0.92) 0%, rgba(9,9,12,0.4) 55%, transparent 100%);
+    }
+    .hero-content { position: relative; max-width: 600px; z-index: 2; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    .hero h1 { font-size: clamp(2rem, 4.5vw, 3.4rem); font-weight: 900; line-height: 1.08; margin-bottom: 12px; }
+    .hero p { color: #d4d4d8; font-size: 1rem; margin-bottom: 22px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--text);
+      color: #000;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #e5e5e5; }
+    .btn-secondary {
+      background: rgba(255,255,255,0.16);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+
+    /* GENRE BAR */
+    .genre-bar {
+      display: flex;
+      gap: 10px;
+      padding: 0 4% 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .genre-bar::-webkit-scrollbar { display: none; }
+    .genre-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .genre-chip:hover, .genre-chip.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
     }
 
-    /* Toast slide animation */
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* SECTIONS & ROWS */
+    main { padding: 0 4% 60px; }
+    .section-block { margin-bottom: 36px; }
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .animate-toast {
-      animation: toastIn 0.25s ease-out forwards;
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .card-img {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      display: block;
+      background: #1f1f29;
+    }
+    .card-body { padding: 10px 12px; }
+    .card-title { font-size: 0.92rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
+    .card-tag { color: var(--gold); font-weight: 700; }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      border: none;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .modal-banner { width: 100%; height: 240px; object-fit: cover; }
+    .modal-content { padding: 22px; }
+    .modal-content h2 { font-size: 1.6rem; margin-bottom: 8px; }
+    .modal-meta { color: var(--gold); font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; }
+    .modal-content p { color: #d4d4d8; margin-bottom: 18px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 4%;
+      color: var(--muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      nav { display: none; }
+      .search-input { width: 120px; }
+      .hero { height: 60vh; padding-bottom: 40px; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-ketriky-bg text-gray-100 selection:bg-ketriky-red selection:text-white">
+<body>
 
-  <!-- ==================== FIXED NAVIGATION BAR ==================== -->
-  <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-gradient-to-b from-black/85 to-transparent">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-      
-      <!-- Logo -->
-      <div class="flex items-center gap-6 lg:gap-10">
-        <button onclick="switchTab('home')" class="flex items-center gap-2 group focus:outline-none">
-          <div class="flex flex-col leading-none text-left">
-            <span class="font-display font-black text-2xl sm:text-3xl tracking-tight text-ketriky-red drop-shadow-[0_2px_10px_rgba(229,9,20,0.45)] group-hover:scale-105 transition-transform">
-              KETRIKY
-            </span>
-            <span class="text-[9px] sm:text-[10px] font-semibold tracking-[0.28em] uppercase text-ketriky-gold mt-0.5 flex items-center gap-1">
-              <span class="inline-block w-1.5 h-1.5 rounded-full bg-ketriky-gold"></span>
-              Madagascar
-            </span>
-          </div>
-        </button>
-
-        <!-- Desktop Navigation Links -->
-        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
-          <button data-tab="home" onclick="switchTab('home')" class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-white transition-colors">Accueil</button>
-          <button data-tab="series" onclick="switchTab('series')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-colors">Séries</button>
-          <button data-tab="films" onclick="switchTab('films')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-colors">Films</button>
-          <button data-tab="mylist" onclick="switchTab('mylist')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-colors flex items-center gap-1.5">
-            Ma Liste
-            <span id="nav-fav-count" class="hidden bg-ketriky-red text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
-          </button>
-        </nav>
-      </div>
-
-      <!-- Right Controls: Search & Account -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Live Search Bar -->
-        <div class="relative w-36 sm:w-56 md:w-64">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs sm:text-sm pointer-events-none"></i>
-          <input
-            id="search-input"
-            type="text"
-            placeholder="Titres, genres..."
-            oninput="handleSearch(this.value)"
-            class="w-full bg-black/55 border border-white/15 focus:border-ketriky-gold/70 rounded-full pl-8 sm:pl-9 pr-8 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder-gray-400 focus:outline-none transition-colors"
-          />
-          <button id="search-clear" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs p-1">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <!-- Account Button -->
-        <button id="account-btn" onclick="openAccountModal()" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 rounded-full p-1 pr-2.5 sm:pr-3.5 transition-colors focus:outline-none">
-          <div id="account-avatar" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-ketriky-red to-amber-500 flex items-center justify-center text-xs font-bold text-white shadow">
-            <i class="fa-solid fa-user"></i>
-          </div>
-          <span id="account-label" class="hidden sm:inline text-xs font-semibold text-white">Connexion</span>
-        </button>
-      </div>
+  <!-- HEADER -->
+  <header>
+    <div class="nav-left">
+      <a href="#" class="logo" onclick="setTab('accueil'); return false;">
+        KETRIKY <span>MG</span>
+      </a>
+      <nav>
+        <button class="active" data-tab="accueil" onclick="setTab('accueil')">Accueil</button>
+        <button data-tab="series" onclick="setTab('series')">Séries</button>
+        <button data-tab="films" onclick="setTab('films')">Films</button>
+        <button data-tab="liste" onclick="setTab('liste')">Ma Liste</button>
+      </nav>
     </div>
-
-    <!-- Mobile Navigation Tabs -->
-    <div class="md:hidden flex items-center justify-around border-t border-white/10 bg-ketriky-bg/95 backdrop-blur-md px-2 py-1.5">
-      <button data-tab="home" onclick="switchTab('home')" class="nav-link-mobile text-xs font-semibold text-white py-1 px-2.5 rounded-lg">Accueil</button>
-      <button data-tab="series" onclick="switchTab('series')" class="nav-link-mobile text-xs font-medium text-gray-400 py-1 px-2.5 rounded-lg">Séries</button>
-      <button data-tab="films" onclick="switchTab('films')" class="nav-link-mobile text-xs font-medium text-gray-400 py-1 px-2.5 rounded-lg">Films</button>
-      <button data-tab="mylist" onclick="switchTab('mylist')" class="nav-link-mobile text-xs font-medium text-gray-400 py-1 px-2.5 rounded-lg flex items-center gap-1">
-        Ma Liste
-        <span id="nav-fav-count-mobile" class="hidden bg-ketriky-red text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
-      </button>
+    <div class="nav-right">
+      <input type="text" class="search-input" id="searchInput" placeholder="Rechercher..." oninput="render()" />
+      <button class="eco-btn" id="ecoBtn" onclick="toggleEco()">Éco Data</button>
+      <button class="account-btn" id="accountBtn" onclick="openAccountModal()">Compte</button>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main id="main-content" class="flex-1 pt-24 md:pt-0 pb-16">
-    <!-- Rendered dynamically by JavaScript -->
-  </main>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="border-t border-white/10 bg-ketriky-surface/80 py-10 px-4 sm:px-6 lg:px-8 mt-auto">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-      <div>
-        <div class="font-display font-black text-2xl tracking-tight text-ketriky-red">KETRIKY</div>
-        <p class="text-xs text-gray-400 mt-1">La plateforme de streaming cinéma & séries pensée pour Madagascar.</p>
-      </div>
-      <div class="flex flex-wrap justify-center gap-4 text-xs text-gray-400">
-        <button onclick="switchTab('home')" class="hover:text-white transition-colors">Accueil</button>
-        <button onclick="switchTab('series')" class="hover:text-white transition-colors">Séries</button>
-        <button onclick="switchTab('films')" class="hover:text-white transition-colors">Films</button>
-        <button onclick="switchTab('mylist')" class="hover:text-white transition-colors">Ma Liste</button>
-        <button onclick="openAccountModal()" class="hover:text-white transition-colors">Mon Compte</button>
-      </div>
-      <div class="text-xs text-gray-500">
-        &copy; 2026 <span class="text-ketriky-gold font-semibold">KETRIKY Madagascar</span>. Tous droits réservés.
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <span class="hero-badge" id="heroBadge">ORIGINAL MADAGASCAR • VF / MG</span>
+      <h1 id="heroTitle">Côte Émeraude</h1>
+      <p id="heroDesc">Un voyage intense entre les plages du Nord et les mystères de l'océan Indien.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="playCurrentHero()">▶ Lecture</button>
+        <button class="btn-secondary" id="heroListBtn" onclick="toggleHeroFav()">+ Ma Liste</button>
       </div>
     </div>
+  </section>
+
+  <!-- FILTRES GENRES EN 1 CLIC -->
+  <div class="genre-bar" id="genreBar"></div>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main id="mainContent"></main>
+
+  <footer>
+    KETRIKY — Plateforme de streaming pensée pour Madagascar 🇲🇬
   </footer>
 
-  <!-- ==================== DETAILS MODAL ==================== -->
-  <div id="details-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
-    <div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-ketriky-surface border border-white/10 rounded-2xl shadow-2xl animate-modal no-scrollbar">
-      <!-- Close Button -->
-      <button onclick="closeDetailsModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-ketriky-red text-white flex items-center justify-center transition-colors border border-white/15">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div id="details-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- ==================== VIDEO PLAYER MODAL ==================== -->
-  <div id="player-modal" class="hidden fixed inset-0 z-[70] bg-black flex flex-col justify-between">
-    <!-- Top Bar -->
-    <div class="flex items-center justify-between px-4 sm:px-8 py-4 bg-gradient-to-b from-black/90 to-transparent z-10">
-      <div class="flex items-center gap-3">
-        <button onclick="closePlayer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
-          <i class="fa-solid fa-arrow-left"></i>
-        </button>
-        <div>
-          <p id="player-title" class="text-sm sm:text-base font-bold text-white leading-tight"></p>
-          <p id="player-subtitle" class="text-xs text-ketriky-gold"></p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold bg-white/10 px-2.5 py-1 rounded-full text-gray-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Flux HD Actif
-        </span>
-        <button onclick="closePlayer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-ketriky-red text-white flex items-center justify-center transition-colors">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Simulated Video Screen -->
-    <div onclick="togglePlay()" class="relative flex-1 flex items-center justify-center overflow-hidden cursor-pointer select-none">
-      <img id="player-backdrop" src="" alt="" class="w-full h-full object-cover opacity-55 transition-transform duration-700" />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/60"></div>
-
-      <!-- Center Play/Pause Overlay Icon -->
-      <div id="player-center-btn" class="relative z-10 w-20 h-20 rounded-full bg-ketriky-red/90 hover:bg-ketriky-red flex items-center justify-center text-white text-2xl shadow-[0_0_40px_rgba(229,9,20,0.6)] transition-transform hover:scale-110">
-        <i id="player-center-icon" class="fa-solid fa-pause"></i>
-      </div>
-
-      <!-- Watermark -->
-      <div class="absolute top-6 right-8 font-display font-black text-white/25 text-lg tracking-wider pointer-events-none">
-        KETRIKY
-      </div>
-
-      <!-- Simulated Subtitles -->
-      <div id="player-cc-box" class="absolute bottom-8 inset-x-0 text-center px-4 pointer-events-none">
-        <span id="player-cc-text" class="inline-block bg-black/75 text-white text-xs sm:text-sm md:text-base font-medium px-4 py-1.5 rounded-lg border border-white/10">
-          « Bienvenue sur KETRIKY Madagascar — Lecture en cours... »
-        </span>
-      </div>
-    </div>
-
-    <!-- Bottom Controls -->
-    <div class="px-4 sm:px-8 py-4 bg-gradient-to-t from-black via-black/95 to-transparent z-10 space-y-3">
-      <!-- Progress Bar -->
-      <div class="flex items-center gap-3">
-        <span id="player-time-current" class="text-[11px] sm:text-xs font-mono text-gray-300 w-10">00:00</span>
-        <input id="player-progress" type="range" min="0" max="100" value="0" oninput="seekPlayer(this.value)" class="player-slider flex-1" />
-        <span id="player-time-total" class="text-[11px] sm:text-xs font-mono text-gray-400 w-10 text-right">02:00</span>
-      </div>
-
-      <!-- Action Row -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 sm:gap-4">
-          <button onclick="togglePlay()" class="text-white hover:text-ketriky-red text-lg transition-colors p-1">
-            <i id="player-play-icon" class="fa-solid fa-pause"></i>
-          </button>
-          <button onclick="skipPlayer(-10)" class="text-gray-300 hover:text-white text-sm transition-colors p-1" title="-10s">
-            <i class="fa-solid fa-rotate-left"></i>
-          </button>
-          <button onclick="skipPlayer(10)" class="text-gray-300 hover:text-white text-sm transition-colors p-1" title="+10s">
-            <i class="fa-solid fa-rotate-right"></i>
-          </button>
-          <!-- Volume -->
-          <div class="hidden sm:flex items-center gap-2 ml-2">
-            <button onclick="toggleMute()" class="text-gray-300 hover:text-white text-sm">
-              <i id="player-vol-icon" class="fa-solid fa-volume-high"></i>
-            </button>
-            <input id="player-volume" type="range" min="0" max="100" value="80" oninput="setVolume(this.value)" class="player-slider w-20" />
-          </div>
-        </div>
-
-        <!-- Quality & Audio/Subtitles -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <select id="player-audio" onchange="updateAudioLang(this.value)" class="bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none">
-            <option value="VF" class="bg-ketriky-surface">Audio : VF</option>
-            <option value="VOSTFR" class="bg-ketriky-surface">Sous-titres : VOSTFR</option>
-            <option value="MG" class="bg-ketriky-surface">Malagasy (MG)</option>
-          </select>
-          <select id="player-quality" onchange="showToast('Qualité réglée sur ' + this.value)" class="bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none">
-            <option value="1080p HD" class="bg-ketriky-surface">1080p HD</option>
-            <option value="720p" class="bg-ketriky-surface">720p</option>
-            <option value="480p (Éco)" class="bg-ketriky-surface">480p (Éco)</option>
-          </select>
+  <!-- MODALE DÉTAILS -->
+  <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal('detailModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+      <img id="mImg" class="modal-banner" src="" alt="" />
+      <div class="modal-content">
+        <h2 id="mTitle"></h2>
+        <div class="modal-meta" id="mMeta"></div>
+        <p id="mDesc"></p>
+        <div class="hero-actions">
+          <button class="btn-primary" id="mPlayBtn">▶ Regarder maintenant</button>
+          <button class="btn-secondary" id="mFavBtn">+ Ma Liste</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== ACCOUNT / AUTH MODAL ==================== -->
-  <div id="account-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="relative w-full max-w-md bg-ketriky-surface border border-white/15 rounded-2xl p-6 sm:p-8 shadow-2xl animate-modal">
-      <button onclick="closeAccountModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white p-1">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
-      <div id="account-modal-body"></div>
+  <!-- MODALE LECTEUR SIMULÉ -->
+  <div class="modal-backdrop" id="playerModal" onclick="if(event.target===this) closeModal('playerModal')">
+    <div class="modal" style="max-width: 820px; background:#000;">
+      <button class="modal-close" onclick="closeModal('playerModal')">✕</button>
+      <div style="padding: 60px 24px; text-align:center;">
+        <h2 id="pTitle" style="margin-bottom:10px;">Lecture...</h2>
+        <p id="pQuality" style="color: var(--gold); font-size:0.9rem; margin-bottom:20px;"></p>
+        <p style="color:var(--muted); font-size:0.85rem;">
+          Zone de lecture prête pour vos liens vidéo (.mp4 / .m3u8 / Bunny Stream / Cloudflare R2).
+        </p>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== TOAST CONTAINER ==================== -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+  <!-- MODALE COMPTE -->
+  <div class="modal-backdrop" id="accountModal" onclick="if(event.target===this) closeModal('accountModal')">
+    <div class="modal" style="max-width: 420px;">
+      <button class="modal-close" onclick="closeModal('accountModal')">✕</button>
+      <div class="modal-content">
+        <h2>Compte KETRIKY</h2>
+        <p style="font-size:0.88rem; color:var(--muted);">Connectez-vous pour enregistrer vos favoris.</p>
+        <div class="form-group">
+          <label>Nom ou Email</label>
+          <input type="text" id="userNameInput" placeholder="ex: Ragane" />
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="saveAccount()">Valider</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    /* ================================================================
-       CATALOGUE KETRIKY (Films & Séries avec visuels haute qualité)
-       ================================================================ */
-    const FALLBACK_IMG = 'https://placehold.co/600x900/121218/d4af37?text=KETRIKY';
-    const FALLBACK_BG = 'https://placehold.co/1280x720/121218/e50914?text=KETRIKY';
-
-    const GENRES = ['Tous', 'Action', 'Aventure', 'Drama', 'Comédie', 'Sci-Fi', 'Horreur', 'Animation', 'Documentaire'];
-
+    // 1. CATALOGUE DE DÉMONSTRATION (à remplacer plus tard par TMDB / Supabase)
     const CATALOG = [
       {
-        id: 'k1',
-        title: 'Les Gardiens de la Grande Île',
-        type: 'series',
-        genres: ['Aventure', 'Action', 'Drama'],
-        year: 2026,
-        rating: 9.1,
-        duration: '2 Saisons',
-        seasons: 2,
-        episodesCount: 6,
-        audio: ['VF', 'Malagasy', 'VOSTFR'],
-        featured: true,
-        trending: true,
-        isNew: true,
-        badge: 'Original KETRIKY',
-        poster: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Des Hautes Terres jusqu'à l'Allée des Baobabs, une unité secrète se bat pour protéger un patrimoine millénaire menacé par des trafiquants internationaux."
+        id: 1, title: "Côte Émeraude", type: "film", genre: "Aventure", year: 2026,
+        rating: "8.9", audio: "VF / MG", trending: true,
+        img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80",
+        desc: "Sur la côte Nord de Madagascar, un jeune pêcheur découvre une carte ancienne qui l'entraîne dans une traversée inoubliable."
       },
       {
-        id: 'k2',
-        title: 'Horizons Rouges',
-        type: 'movie',
-        genres: ['Sci-Fi', 'Action'],
-        year: 2025,
-        rating: 8.7,
-        duration: '2h 14min',
-        audio: ['VF', 'VOSTFR'],
-        trending: true,
-        isNew: false,
-        badge: 'Top 10 Madagascar',
-        poster: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "En 2089, alors que les communications satellites s'effondrent au-dessus de l'océan Indien, une ingénieure découvre un signal venu de l'espace lointain."
+        id: 2, title: "Les Ombres d'Antananarivo", type: "serie", genre: "Drama", year: 2026,
+        rating: "8.7", audio: "VF / VOSTFR", trending: true,
+        img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800&q=80",
+        desc: "Entre traditions familiales et ambitions modernes, trois amis tentent de tracer leur chemin dans la capitale."
       },
       {
-        id: 'k3',
-        title: 'Nuit sur Antananarivo',
-        type: 'series',
-        genres: ['Drama', 'Action'],
-        year: 2026,
-        rating: 8.9,
-        duration: '1 Saison',
-        seasons: 1,
-        episodesCount: 8,
-        audio: ['VF', 'Malagasy'],
-        trending: true,
-        isNew: true,
-        badge: 'Nouveau',
-        poster: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Entre intrigues politiques et amitiés trahies, un jeune journaliste d'investigation suit la piste d'un dossier brûlant dans la capitale."
+        id: 3, title: "Cap Masoala", type: "film", genre: "Documentaire", year: 2025,
+        rating: "9.1", audio: "MG / VF", trending: true,
+        img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80",
+        desc: "Immersion au cœur de la forêt primaire et du littoral sauvage de la presqu'île de Masoala."
       },
       {
-        id: 'k4',
-        title: 'La Dernière Vanille',
-        type: 'movie',
-        genres: ['Drama', 'Aventure'],
-        year: 2025,
-        rating: 8.6,
-        duration: '1h 52min',
-        audio: ['Malagasy', 'VF', 'VOSTFR'],
-        trending: true,
-        isNew: false,
-        badge: 'Sélection SAVA',
-        poster: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Dans le nord-est de Madagascar, deux frères que tout oppose doivent s'unir pour sauver la plantation familiale avant la fin de la saison des pluies."
+        id: 4, title: "Vitesse Rouge", type: "film", genre: "Action", year: 2026,
+        rating: "8.3", audio: "VF", trending: false,
+        img: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800&q=80",
+        desc: "Une course-poursuite nocturne haletante sur les routes sinueuses entre montagnes et océan."
       },
       {
-        id: 'k5',
-        title: 'Rires en Taxi-Brousse',
-        type: 'movie',
-        genres: ['Comédie', 'Aventure'],
-        year: 2024,
-        rating: 8.1,
-        duration: '1h 38min',
-        audio: ['Malagasy', 'VF'],
-        trending: false,
-        isNew: false,
-        badge: 'Succès local',
-        poster: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Un trajet mouvementé entre Tana et Mahajanga rassemble une bande de voyageurs hauts en couleur pour le road-trip le plus imprévisible de leur vie."
+        id: 5, title: "Horizon 2099", type: "serie", genre: "Sci-Fi", year: 2026,
+        rating: "8.5", audio: "VOSTFR", trending: true,
+        img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80",
+        desc: "Dans un futur proche, une équipe d'ingénieurs de l'océan Indien met au point une énergie solaire révolutionnaire."
       },
       {
-        id: 'k6',
-        title: 'Les Ombres du Tsingy',
-        type: 'movie',
-        genres: ['Horreur', 'Aventure'],
-        year: 2026,
-        rating: 7.9,
-        duration: '1h 45min',
-        audio: ['VF', 'VOSTFR'],
-        trending: false,
-        isNew: true,
-        badge: 'Frisson',
-        poster: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Une équipe de spéléologues s'aventure au cœur d'un labyrinthe de pierre oublié et découvre que le silence cache une présence ancienne."
-      },
-      {
-        id: 'k7',
-        title: 'Chroniques de Nosy Be',
-        type: 'series',
-        genres: ['Drama', 'Comédie'],
-        year: 2025,
-        rating: 8.3,
-        duration: '3 Saisons',
-        seasons: 3,
-        episodesCount: 5,
-        audio: ['VF', 'Malagasy'],
-        trending: false,
-        isNew: false,
-        badge: 'Populaire',
-        poster: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Les histoires croisées de jeunes entrepreneurs, musiciens et pêcheurs sur l'île aux parfums, entre rêves d'avenir et traditions."
-      },
-      {
-        id: 'k8',
-        title: 'Lémuriens : Royaumes Cachés',
-        type: 'movie',
-        genres: ['Documentaire', 'Aventure'],
-        year: 2025,
-        rating: 9.4,
-        duration: '1h 28min',
-        audio: ['VF', 'Malagasy', 'VOSTFR'],
-        trending: true,
-        isNew: false,
-        badge: '4K Nature',
-        poster: 'https://images.unsplash.com/photo-1534567153574-2b12153a87f0?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1534567153574-2b12153a87f0?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Un documentaire époustouflant filmé dans les forêts primaires de l'est, révélant la vie secrète de la faune unique de Madagascar."
-      },
-      {
-        id: 'k9',
-        title: 'L’Éveil des Étoiles',
-        type: 'series',
-        genres: ['Sci-Fi', 'Aventure'],
-        year: 2026,
-        rating: 8.8,
-        duration: '2 Saisons',
-        seasons: 2,
-        episodesCount: 6,
-        audio: ['VF', 'VOSTFR'],
-        trending: false,
-        isNew: true,
-        badge: 'Nouvelle Saison',
-        poster: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Des explorateurs de l'espace tentent de cartographier une nébuleuse inconnue avant qu'une tempête magnétique ne ferme le portail de retour."
-      },
-      {
-        id: 'k10',
-        title: 'Aventure à Morondava',
-        type: 'movie',
-        genres: ['Animation', 'Aventure', 'Comédie'],
-        year: 2024,
-        rating: 8.5,
-        duration: '1h 32min',
-        audio: ['VF', 'Malagasy'],
-        trending: false,
-        isNew: false,
-        badge: 'Famille',
-        poster: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Un jeune caméléon curieux quitte son village pour traverser la grande savane et retrouver le légendaire baobab doré."
-      },
-      {
-        id: 'k11',
-        title: 'Vitesse Maximale',
-        type: 'movie',
-        genres: ['Action', 'Drama'],
-        year: 2025,
-        rating: 8.0,
-        duration: '2h 03min',
-        audio: ['VF', 'VOSTFR'],
-        trending: false,
-        isNew: false,
-        badge: 'Action Non-Stop',
-        poster: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Un pilote de rallye retiré des circuits reprend le volant pour une dernière course nocturne afin de blanchir le nom de son équipe."
-      },
-      {
-        id: 'k12',
-        title: 'Cyber Océan',
-        type: 'series',
-        genres: ['Sci-Fi', 'Animation'],
-        year: 2026,
-        rating: 8.7,
-        duration: '1 Saison',
-        seasons: 1,
-        episodesCount: 6,
-        audio: ['VOSTFR', 'VF'],
-        trending: true,
-        isNew: true,
-        badge: 'Anime',
-        poster: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80',
-        backdrop: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1400&q=80',
-        synopsis: "Dans des cités flottantes ultra-connectées, une hackeuse de génie découvre le secret qui alimente les océans artificiels."
+        id: 6, title: "Rires du Port", type: "serie", genre: "Comédie", year: 2025,
+        rating: "8.1", audio: "MG / VF", trending: false,
+        img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=800&q=80",
+        desc: "La vie quotidienne pleine d'humour et de rebondissements d'un petit marché côtier."
       }
     ];
 
-    /* ================================================================
-       ÉTAT DE L'APPLICATION (en mémoire de session)
-       ================================================================ */
-    const state = {
-      activeTab: 'home',
-      selectedGenre: 'Tous',
-      searchQuery: '',
-      user: null, // { name, email }
-      favorites: ['k1', 'k8'], // quelques favoris de démo
-      activeDetailId: null,
-      selectedSeason: 1,
-      player: {
-        isOpen: false,
-        isPlaying: true,
-        progress: 12,
-        totalSeconds: 120,
-        intervalId: null,
-        muted: false,
-        volume: 80
-      }
+    const GENRES = ["Tout", "Aventure", "Drama", "Action", "Comédie", "Sci-Fi", "Documentaire"];
+
+    // 2. ÉTAT LOCAL
+    let state = {
+      tab: "accueil",
+      genre: "Tout",
+      eco: false,
+      user: localStorage.getItem("ketriky_user") || "",
+      favs: JSON.parse(localStorage.getItem("ketriky_favs") || "[1]"),
+      heroId: 1
     };
 
-    /* ================================================================
-       NAVIGATION & RENDU PRINCIPAL
-       ================================================================ */
-    function switchTab(tab) {
-      state.activeTab = tab;
-      state.selectedGenre = 'Tous';
-      state.searchQuery = '';
-      const searchInput = document.getElementById('search-input');
-      if (searchInput) searchInput.value = '';
-      document.getElementById('search-clear').classList.add('hidden');
-
-      updateNavActiveState();
-      renderMain();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    // 3. INITIALISATION
+    function init() {
+      if (state.user) document.getElementById("accountBtn").textContent = state.user;
+      renderGenres();
+      renderHero();
+      render();
     }
 
-    function updateNavActiveState() {
-      document.querySelectorAll('.nav-link').forEach(btn => {
-        const isActive = btn.dataset.tab === state.activeTab;
-        btn.className = `nav-link px-3 py-2 rounded-lg text-sm transition-colors flex items-center gap-1.5 ${
-          isActive ? 'font-bold text-white bg-white/10' : 'font-medium text-gray-300 hover:text-white'
-        }`;
-      });
-      document.querySelectorAll('.nav-link-mobile').forEach(btn => {
-        const isActive = btn.dataset.tab === state.activeTab;
-        btn.className = `nav-link-mobile text-xs py-1 px-2.5 rounded-lg flex items-center gap-1 ${
-          isActive ? 'font-bold text-white bg-ketriky-red/25 border border-ketriky-red/40' : 'font-medium text-gray-400'
-        }`;
-      });
-      updateFavBadges();
+    function renderGenres() {
+      const bar = document.getElementById("genreBar");
+      bar.innerHTML = GENRES.map(g =>
+        `<button class="genre-chip ${state.genre === g ? 'active' : ''}" onclick="setGenre('${g}')">${g}</button>`
+      ).join("");
     }
 
-    function updateFavBadges() {
-      const count = state.favorites.length;
-      ['nav-fav-count', 'nav-fav-count-mobile'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = count;
-        if (count > 0) el.classList.remove('hidden');
-        else el.classList.add('hidden');
-      });
+    function renderHero() {
+      const item = CATALOG.find(x => x.id === state.heroId) || CATALOG[0];
+      document.getElementById("hero").style.backgroundImage = `url('${item.img}')`;
+      document.getElementById("heroBadge").textContent = `ORIGINAL MADAGASCAR • ${item.audio}`;
+      document.getElementById("heroTitle").textContent = item.title;
+      document.getElementById("heroDesc").textContent = item.desc;
+      document.getElementById("heroListBtn").textContent = state.favs.includes(item.id) ? "✓ Dans Ma Liste" : "+ Ma Liste";
     }
 
-    function handleSearch(value) {
-      state.searchQuery = value.trim().toLowerCase();
-      const clearBtn = document.getElementById('search-clear');
-      if (state.searchQuery.length > 0) clearBtn.classList.remove('hidden');
-      else clearBtn.classList.add('hidden');
-      renderMain();
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      render();
     }
 
-    function clearSearch() {
-      document.getElementById('search-input').value = '';
-      handleSearch('');
+    function setGenre(g) {
+      state.genre = g;
+      renderGenres();
+      render();
     }
 
-    function setGenre(genre) {
-      state.selectedGenre = genre;
-      renderMain();
+    function toggleEco() {
+      state.eco = !state.eco;
+      const btn = document.getElementById("ecoBtn");
+      btn.classList.toggle("active", state.eco);
+      btn.textContent = state.eco ? "Éco 480p ON" : "Éco Data";
     }
 
-    function renderMain() {
-      const main = document.getElementById('main-content');
+    function toggleFav(id) {
+      if (state.favs.includes(id)) state.favs = state.favs.filter(x => x !== id);
+      else state.favs.push(id);
+      localStorage.setItem("ketriky_favs", JSON.stringify(state.favs));
+      renderHero();
+      render();
+    }
 
-      // Mode recherche en direct
-      if (state.searchQuery.length > 0) {
-        const results = CATALOG.filter(item =>
-          item.title.toLowerCase().includes(state.searchQuery) ||
-          item.genres.some(g => g.toLowerCase().includes(state.searchQuery)) ||
-          item.synopsis.toLowerCase().includes(state.searchQuery)
-        );
-        main.innerHTML = `
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-28">
-            <div class="flex items-center justify-between mb-6">
-              <div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-white">Résultats pour « <span class="text-ketriky-gold">${escapeHtml(state.searchQuery)}</span> »</h1>
-                <p class="text-sm text-gray-400 mt-1">${results.length} titre(s) trouvé(s)</p>
-              </div>
-              <button onclick="clearSearch()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg text-white">Effacer</button>
+    function toggleHeroFav() { toggleFav(state.heroId); }
+    function playCurrentHero() { openPlayer(CATALOG.find(x => x.id === state.heroId)); }
+
+    function createCardsHTML(items) {
+      if (!items.length) return `<p style="color:var(--muted);">Aucun titre trouvé.</p>`;
+      return `<div class="card-grid">` + items.map(item => `
+        <div class="card" onclick="openDetail(${item.id})">
+          <img class="card-img" src="${item.img}" alt="${item.title}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">${item.title}</div>
+            <div class="card-meta">
+              <span>${item.genre} • ${item.year}</span>
+              <span class="card-tag">★ ${item.rating}</span>
             </div>
-            ${results.length ? renderGrid(results) : renderEmptyState('Aucun résultat trouvé', 'Essayez un autre titre ou un genre comme Action, Aventure ou Drama.')}
+          </div>
+        </div>
+      `).join("") + `</div>`;
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      let list = CATALOG.filter(item => {
+        const matchTab =
+          state.tab === "accueil" ||
+          (state.tab === "films" && item.type === "film") ||
+          (state.tab === "series" && item.type === "serie") ||
+          (state.tab === "liste" && state.favs.includes(item.id));
+        const matchGenre = state.genre === "Tout" || item.genre === state.genre;
+        const matchQ = !q || item.title.toLowerCase().includes(q) || item.genre.toLowerCase().includes(q);
+        return matchTab && matchGenre && matchQ;
+      });
+
+      const main = document.getElementById("mainContent");
+      if (state.tab === "accueil" && state.genre === "Tout" && !q) {
+        main.innerHTML = `
+          <section class="section-block">
+            <h2 class="section-title">Tendances à Madagascar</h2>
+            ${createCardsHTML(CATALOG.filter(x => x.trending))}
+          </section>
+          <section class="section-block">
+            <h2 class="section-title">Films</h2>
+            ${createCardsHTML(CATALOG.filter(x => x.type === "film"))}
+          </section>
+          <section class="section-block">
+            <h2 class="section-title">Séries</h2>
+            ${createCardsHTML(CATALOG.filter(x => x.type === "serie"))}
           </section>
         `;
-        return;
-      }
-
-      if (state.activeTab === 'home') {
-        renderHome(main);
-      } else if (state.activeTab === 'series') {
-        renderCatalogPage(main, 'series', 'Séries', 'Explorez les meilleures séries malgaches et internationales par genre.');
-      } else if (state.activeTab === 'films') {
-        renderCatalogPage(main, 'movie', 'Films', 'Du grand spectacle, de l’action, des comédies et des documentaires en HD.');
-      } else if (state.activeTab === 'mylist') {
-        renderMyList(main);
-      }
-    }
-
-    function renderHome(main) {
-      const hero = CATALOG.find(i => i.featured) || CATALOG[0];
-      const isFav = state.favorites.includes(hero.id);
-      const trending = CATALOG.filter(i => i.trending);
-      const seriesList = CATALOG.filter(i => i.type === 'series');
-      const moviesList = CATALOG.filter(i => i.type === 'movie');
-      const newReleases = CATALOG.filter(i => i.isNew);
-
-      main.innerHTML = `
-        <!-- HERO BANNER -->
-        <section class="relative w-full min-h-[70vh] md:min-h-[82vh] flex items-end overflow-hidden">
-          <img src="${hero.backdrop}" onerror="this.src='${FALLBACK_BG}'" alt="${hero.title}" class="absolute inset-0 w-full h-full object-cover object-center" />
-          <div class="absolute inset-0 hero-gradient"></div>
-
-          <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-12 pt-28 md:pb-16">
-            <div class="max-w-2xl space-y-4">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="bg-ketriky-red text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">
-                  ${hero.badge}
-                </span>
-                <span class="bg-black/60 border border-ketriky-gold/50 text-ketriky-gold text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                  <i class="fa-solid fa-star mr-1"></i>${hero.rating}/10
-                </span>
-                <span class="text-xs font-medium text-gray-200">${hero.year} • ${hero.duration}</span>
-              </div>
-
-              <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.08] drop-shadow-lg">
-                ${hero.title}
-              </h1>
-
-              <div class="flex flex-wrap gap-2">
-                ${hero.genres.map(g => `<span class="text-xs font-medium text-gray-200 bg-white/10 backdrop-blur-sm px-2.5 py-1 rounded-full">${g}</span>`).join('')}
-              </div>
-
-              <p class="text-sm sm:text-base text-gray-200 leading-relaxed max-w-xl line-clamp-3">
-                ${hero.synopsis}
-              </p>
-
-              <div class="flex flex-wrap items-center gap-3 pt-2">
-                <button onclick="openPlayer('${hero.id}')" class="flex items-center gap-2.5 bg-ketriky-red hover:bg-ketriky-redHover text-white font-bold text-sm sm:text-base px-6 py-3 rounded-xl shadow-[0_8px_24px_rgba(229,9,20,0.45)] transition-all hover:scale-105">
-                  <i class="fa-solid fa-play"></i>
-                  Regarder
-                </button>
-                <button onclick="toggleFavorite('${hero.id}', event)" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white font-semibold text-sm sm:text-base px-5 py-3 rounded-xl transition-all">
-                  <i class="fa-solid ${isFav ? 'fa-check text-ketriky-gold' : 'fa-plus'}"></i>
-                  ${isFav ? 'Dans Ma Liste' : 'Ma Liste'}
-                </button>
-                <button onclick="openDetails('${hero.id}')" class="flex items-center gap-2 bg-black/50 hover:bg-black/75 border border-white/15 text-gray-200 font-semibold text-sm px-4 py-3 rounded-xl transition-colors">
-                  <i class="fa-solid fa-circle-info"></i>
-                  Plus d'infos
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- HORIZONTAL CAROUSELS -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 -mt-4 relative z-20">
-          ${renderCarousel('Tendances à Madagascar', trending, 'fa-fire text-ketriky-red')}
-          ${renderCarousel('Séries populaires', seriesList, 'fa-tv text-ketriky-gold')}
-          ${renderCarousel('Films à ne pas manquer', moviesList, 'fa-film text-ketriky-red')}
-          ${renderCarousel('Nouveautés', newReleases, 'fa-sparkles text-ketriky-gold')}
-        </div>
-      `;
-    }
-
-    function renderCarousel(title, items, iconClass) {
-      return `
-        <section>
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <i class="fa-solid ${iconClass}"></i>
-              ${title}
-            </h2>
-            <span class="text-xs text-gray-400 hidden sm:inline">Glisser pour explorer →</span>
-          </div>
-          <div class="flex gap-4 overflow-x-auto no-scrollbar pb-3 snap-x">
-            ${items.map(item => `<div class="w-40 sm:w-48 md:w-52 shrink-0 snap-start">${renderMediaCard(item)}</div>`).join('')}
-          </div>
-        </section>
-      `;
-    }
-
-    function renderCatalogPage(main, type, title, subtitle) {
-      const baseList = CATALOG.filter(i => i.type === type);
-      const filtered = state.selectedGenre === 'Tous'
-        ? baseList
-        : baseList.filter(i => i.genres.includes(state.selectedGenre));
-
-      main.innerHTML = `
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-28 space-y-6">
-          <div>
-            <h1 class="font-display font-black text-3xl sm:text-4xl text-white">${title}</h1>
-            <p class="text-sm text-gray-400 mt-1">${subtitle}</p>
-          </div>
-
-          <!-- Genre Filter Pills -->
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-            ${GENRES.map(genre => {
-              const active = state.selectedGenre === genre;
-              return `
-                <button onclick="setGenre('${genre}')" class="shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all border ${
-                  active
-                    ? 'bg-ketriky-red border-ketriky-red text-white shadow-[0_4px_14px_rgba(229,9,20,0.4)]'
-                    : 'bg-ketriky-surface border-white/10 text-gray-300 hover:border-ketriky-gold/50 hover:text-white'
-                }">
-                  ${genre}
-                </button>
-              `;
-            }).join('')}
-          </div>
-
-          ${filtered.length
-            ? renderGrid(filtered)
-            : renderEmptyState('Aucun titre dans ce genre', `Aucun résultat pour « ${state.selectedGenre} » pour le moment.`)
-          }
-        </section>
-      `;
-    }
-
-    function renderMyList(main) {
-      const favItems = CATALOG.filter(i => state.favorites.includes(i.id));
-      main.innerHTML = `
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-28 space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 class="font-display font-black text-3xl sm:text-4xl text-white">Ma Liste</h1>
-              <p class="text-sm text-gray-400 mt-1">
-                ${state.user
-                  ? `Favoris enregistrés pour <span class="text-ketriky-gold font-semibold">${escapeHtml(state.user.name)}</span>.`
-                  : 'Connectez-vous pour synchroniser vos films et séries favoris.'
-                }
-              </p>
-            </div>
-            ${!state.user ? `
-              <button onclick="openAccountModal()" class="bg-ketriky-red hover:bg-ketriky-redHover text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
-                <i class="fa-solid fa-user-plus mr-1.5"></i>Créer un compte
-              </button>
-            ` : ''}
-          </div>
-
-          ${favItems.length
-            ? renderGrid(favItems)
-            : renderEmptyState('Votre liste est vide', 'Ajoutez des films et séries en cliquant sur le bouton + pour les retrouver ici.')
-          }
-        </section>
-      `;
-    }
-
-    function renderGrid(items) {
-      return `
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-          ${items.map(renderMediaCard).join('')}
-        </div>
-      `;
-    }
-
-    function renderMediaCard(item) {
-      const isFav = state.favorites.includes(item.id);
-      return `
-        <div onclick="openDetails('${item.id}')" class="media-card group relative bg-ketriky-card rounded-xl overflow-hidden cursor-pointer border border-white/5 flex flex-col">
-          <div class="relative aspect-[2/3] w-full overflow-hidden bg-ketriky-surface">
-            <img src="${item.poster}" onerror="this.src='${FALLBACK_IMG}'" alt="${item.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-            <div class="absolute inset-0 bg-gradient-to-t from-ketriky-bg via-transparent to-black/30 opacity-90"></div>
-
-            <!-- Top badge -->
-            <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-sm border border-white/10 text-[10px] font-bold px-2 py-0.5 rounded-md text-ketriky-gold">
-              <i class="fa-solid fa-star mr-1"></i>${item.rating}
-            </span>
-
-            <!-- Quick Favorite Button -->
-            <button
-              onclick="toggleFavorite('${item.id}', event)"
-              title="${isFav ? 'Retirer de Ma Liste' : 'Ajouter à Ma Liste'}"
-              class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center text-xs transition-all border ${
-                isFav
-                  ? 'bg-ketriky-red border-ketriky-red text-white shadow-lg'
-                  : 'bg-black/65 border-white/25 text-white hover:bg-white/20'
-              }"
-            >
-              <i class="fa-solid ${isFav ? 'fa-check' : 'fa-plus'}"></i>
-            </button>
-
-            <!-- Hover Play Icon -->
-            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <div class="w-12 h-12 rounded-full bg-ketriky-red/90 flex items-center justify-center text-white text-lg shadow-xl">
-                <i class="fa-solid fa-play ml-0.5"></i>
-              </div>
-            </div>
-
-            <!-- Bottom Meta -->
-            <div class="absolute bottom-2.5 inset-x-2.5">
-              <h3 class="font-bold text-sm text-white leading-snug line-clamp-1">${item.title}</h3>
-              <div class="flex items-center justify-between text-[11px] text-gray-300 mt-1">
-                <span>${item.year} • ${item.type === 'series' ? 'Série' : 'Film'}</span>
-                <span class="text-ketriky-gold font-medium truncate max-w-[80px]">${item.genres[0]}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderEmptyState(title, subtitle) {
-      return `
-        <div class="bg-ketriky-surface/70 border border-white/10 rounded-2xl p-10 text-center max-w-lg mx-auto my-8">
-          <div class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mx-auto text-gray-400 text-2xl mb-4">
-            <i class="fa-solid fa-film"></i>
-          </div>
-          <h3 class="text-lg font-bold text-white">${title}</h3>
-          <p class="text-sm text-gray-400 mt-1">${subtitle}</p>
-        </div>
-      `;
-    }
-
-    /* ================================================================
-       FAVORIS (Ma Liste)
-       ================================================================ */
-    function toggleFavorite(id, event) {
-      if (event) event.stopPropagation();
-      const idx = state.favorites.indexOf(id);
-      const item = CATALOG.find(i => i.id === id);
-      if (idx >= 0) {
-        state.favorites.splice(idx, 1);
-        showToast(`« ${item.title} » retiré de Ma Liste`);
       } else {
-        state.favorites.push(id);
-        showToast(`« ${item.title} » ajouté à Ma Liste`);
-      }
-      updateFavBadges();
-      renderMain();
-      if (state.activeDetailId === id && !document.getElementById('details-modal').classList.contains('hidden')) {
-        openDetails(id);
-      }
-    }
-
-    /* ================================================================
-       MODALE DE DÉTAILS
-       ================================================================ */
-    function openDetails(id) {
-      const item = CATALOG.find(i => i.id === id);
-      if (!item) return;
-      state.activeDetailId = id;
-      state.selectedSeason = 1;
-      renderDetailsModalContent(item);
-      document.getElementById('details-modal').classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-    }
-
-    function selectSeason(seasonNum) {
-      state.selectedSeason = Number(seasonNum);
-      const item = CATALOG.find(i => i.id === state.activeDetailId);
-      if (item) renderDetailsModalContent(item);
-    }
-
-    function renderDetailsModalContent(item) {
-      const isFav = state.favorites.includes(item.id);
-      const body = document.getElementById('details-modal-body');
-
-      let episodesHtml = '';
-      if (item.type === 'series') {
-        const count = item.episodesCount || 5;
-        const seasonOptions = Array.from({ length: item.seasons || 1 }, (_, i) =>
-          `<option value="${i + 1}" ${state.selectedSeason === i + 1 ? 'selected' : ''} class="bg-ketriky-surface">Saison ${i + 1}</option>`
-        ).join('');
-        const episodeRows = Array.from({ length: count }, (_, i) => {
-          const ep = i + 1;
-          return `
-            <div class="flex items-center justify-between gap-4 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-colors">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="text-lg font-bold text-gray-500 w-6 text-center">${ep}</span>
-                <div class="min-w-0">
-                  <p class="text-sm font-semibold text-white truncate">Épisode ${ep} — Chapitre ${ep}</p>
-                  <p class="text-xs text-gray-400">42 min • HD</p>
-                </div>
-              </div>
-              <button onclick="openPlayer('${item.id}', 'Saison ${state.selectedSeason} • Épisode ${ep}')" class="shrink-0 w-9 h-9 rounded-full bg-ketriky-red hover:bg-ketriky-redHover text-white flex items-center justify-center text-xs transition-transform hover:scale-105">
-                <i class="fa-solid fa-play ml-0.5"></i>
-              </button>
-            </div>
-          `;
-        }).join('');
-
-        episodesHtml = `
-          <div class="pt-4 border-t border-white/10 space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="text-lg font-bold text-white">Épisodes</h3>
-              <select onchange="selectSeason(this.value)" class="bg-ketriky-card border border-white/15 text-xs font-semibold text-white rounded-lg px-3 py-2 focus:outline-none">
-                ${seasonOptions}
-              </select>
-            </div>
-            <div class="space-y-2.5">${episodeRows}</div>
-          </div>
+        const titles = { accueil: "Résultats", films: "Films", series: "Séries", liste: "Ma Liste (Favoris)" };
+        main.innerHTML = `
+          <section class="section-block">
+            <h2 class="section-title">${titles[state.tab]} ${state.genre !== "Tout" ? "• " + state.genre : ""}</h2>
+            ${createCardsHTML(list)}
+          </section>
         `;
       }
-
-      body.innerHTML = `
-        <!-- Backdrop -->
-        <div class="relative h-56 sm:h-72 w-full overflow-hidden">
-          <img src="${item.backdrop}" onerror="this.src='${FALLBACK_BG}'" alt="${item.title}" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-ketriky-surface via-ketriky-surface/40 to-transparent"></div>
-          <div class="absolute bottom-4 left-5 right-5 sm:left-8 sm:right-8">
-            <span class="inline-block bg-ketriky-red text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded mb-2">${item.badge}</span>
-            <h2 class="font-display font-black text-2xl sm:text-4xl text-white drop-shadow">${item.title}</h2>
-          </div>
-        </div>
-
-        <!-- Content -->
-        <div class="p-5 sm:p-8 space-y-6">
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
-            <span class="text-ketriky-gold font-bold"><i class="fa-solid fa-star mr-1"></i>${item.rating}/10</span>
-            <span class="text-gray-400">•</span>
-            <span class="text-gray-200">${item.year}</span>
-            <span class="text-gray-400">•</span>
-            <span class="text-gray-200">${item.duration}</span>
-            <span class="text-gray-400">•</span>
-            <div class="flex flex-wrap gap-1.5">
-              ${item.audio.map(a => `<span class="bg-white/10 text-gray-200 text-[11px] font-semibold px-2 py-0.5 rounded">${a}</span>`).join('')}
-            </div>
-          </div>
-
-          <p class="text-sm sm:text-base text-gray-300 leading-relaxed">${item.synopsis}</p>
-
-          <div class="flex flex-wrap gap-2">
-            ${item.genres.map(g => `<span class="text-xs font-medium bg-ketriky-card border border-white/10 text-gray-200 px-3 py-1 rounded-full">${g}</span>`).join('')}
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3">
-            <button onclick="openPlayer('${item.id}')" class="flex items-center gap-2 bg-ketriky-red hover:bg-ketriky-redHover text-white font-bold text-sm px-6 py-3 rounded-xl transition-transform hover:scale-105">
-              <i class="fa-solid fa-play"></i>
-              Regarder maintenant
-            </button>
-            <button onclick="toggleFavorite('${item.id}')" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-sm px-5 py-3 rounded-xl transition-colors">
-              <i class="fa-solid ${isFav ? 'fa-check text-ketriky-gold' : 'fa-plus'}"></i>
-              ${isFav ? 'Dans Ma Liste' : 'Ajouter à Ma Liste'}
-            </button>
-          </div>
-
-          ${episodesHtml}
-        </div>
-      `;
     }
 
-    function closeDetailsModal() {
-      document.getElementById('details-modal').classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
-      state.activeDetailId = null;
-    }
-
-    /* ================================================================
-       LECTEUR VIDÉO SIMULÉ
-       ================================================================ */
-    function openPlayer(id, subtitle = '') {
-      const item = CATALOG.find(i => i.id === id);
+    function openDetail(id) {
+      const item = CATALOG.find(x => x.id === id);
       if (!item) return;
-
-      closeDetailsModal();
-      state.player.isOpen = true;
-      state.player.isPlaying = true;
-      state.player.progress = 8;
-
-      document.getElementById('player-title').textContent = item.title;
-      document.getElementById('player-subtitle').textContent = subtitle || `${item.year} • ${item.duration} • ${item.genres.join(', ')}`;
-      document.getElementById('player-backdrop').src = item.backdrop;
-      document.getElementById('player-modal').classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-
-      updatePlayerIcons();
-      startPlayerTimer();
+      document.getElementById("mImg").src = item.img;
+      document.getElementById("mTitle").textContent = item.title;
+      document.getElementById("mMeta").textContent = `${item.type.toUpperCase()} • ${item.genre} • ${item.year} • ${item.audio} • ★ ${item.rating}`;
+      document.getElementById("mDesc").textContent = item.desc;
+      document.getElementById("mPlayBtn").onclick = () => { closeModal("detailModal"); openPlayer(item); };
+      const favBtn = document.getElementById("mFavBtn");
+      favBtn.textContent = state.favs.includes(id) ? "✓ Dans Ma Liste" : "+ Ma Liste";
+      favBtn.onclick = () => { toggleFav(id); openDetail(id); };
+      document.getElementById("detailModal").classList.add("open");
     }
 
-    function closePlayer() {
-      state.player.isOpen = false;
-      clearInterval(state.player.intervalId);
-      document.getElementById('player-modal').classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
+    function openPlayer(item) {
+      document.getElementById("pTitle").textContent = `Lecture : ${item.title}`;
+      document.getElementById("pQuality").textContent = state.eco
+        ? "Mode Éco Data actif — Qualité optimisée 480p"
+        : "Qualité HD — 1080p";
+      document.getElementById("playerModal").classList.add("open");
     }
 
-    function startPlayerTimer() {
-      clearInterval(state.player.intervalId);
-      state.player.intervalId = setInterval(() => {
-        if (!state.player.isPlaying) return;
-        state.player.progress += 0.5;
-        if (state.player.progress >= 100) state.player.progress = 0;
-        syncPlayerProgress();
-      }, 500);
-      syncPlayerProgress();
-    }
-
-    function syncPlayerProgress() {
-      const slider = document.getElementById('player-progress');
-      slider.value = state.player.progress;
-      const curSec = Math.floor((state.player.progress / 100) * state.player.totalSeconds);
-      document.getElementById('player-time-current').textContent = formatTime(curSec);
-      document.getElementById('player-time-total').textContent = formatTime(state.player.totalSeconds);
-    }
-
-    function togglePlay() {
-      state.player.isPlaying = !state.player.isPlaying;
-      updatePlayerIcons();
-    }
-
-    function updatePlayerIcons() {
-      const iconClass = state.player.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play ml-1';
-      document.getElementById('player-center-icon').className = iconClass;
-      document.getElementById('player-play-icon').className = state.player.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
-      const img = document.getElementById('player-backdrop');
-      img.style.transform = state.player.isPlaying ? 'scale(1.04)' : 'scale(1)';
-    }
-
-    function seekPlayer(val) {
-      state.player.progress = Number(val);
-      syncPlayerProgress();
-    }
-
-    function skipPlayer(seconds) {
-      const delta = (seconds / state.player.totalSeconds) * 100;
-      state.player.progress = Math.max(0, Math.min(100, state.player.progress + delta));
-      syncPlayerProgress();
-    }
-
-    function toggleMute() {
-      state.player.muted = !state.player.muted;
-      document.getElementById('player-vol-icon').className = state.player.muted
-        ? 'fa-solid fa-volume-xmark text-ketriky-red'
-        : 'fa-solid fa-volume-high';
-    }
-
-    function setVolume(val) {
-      state.player.volume = Number(val);
-      state.player.muted = val == 0;
-      document.getElementById('player-vol-icon').className = state.player.muted
-        ? 'fa-solid fa-volume-xmark'
-        : 'fa-solid fa-volume-high';
-    }
-
-    function updateAudioLang(lang) {
-      const messages = {
-        VF: '« Bienvenue sur KETRIKY Madagascar — Audio Français actif. »',
-        VOSTFR: '« Tonga soa eto amin’ny KETRIKY — Sous-titres français activés. »',
-        MG: '« Tonga soa eto amin’ny KETRIKY Madagasikara — Feo Malagasy. »'
-      };
-      document.getElementById('player-cc-text').textContent = messages[lang] || messages.VF;
-      showToast('Langue réglée sur ' + lang);
-    }
-
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60).toString().padStart(2, '0');
-      const s = (sec % 60).toString().padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    /* ================================================================
-       COMPTE UTILISATEUR (Inscription / Connexion simple)
-       ================================================================ */
     function openAccountModal() {
-      renderAccountModal();
-      document.getElementById('account-modal').classList.remove('hidden');
+      document.getElementById("userNameInput").value = state.user;
+      document.getElementById("accountModal").classList.add("open");
     }
 
-    function closeAccountModal() {
-      document.getElementById('account-modal').classList.add('hidden');
+    function saveAccount() {
+      const name = document.getElementById("userNameInput").value.trim();
+      if (!name) return;
+      state.user = name;
+      localStorage.setItem("ketriky_user", name);
+      document.getElementById("accountBtn").textContent = name;
+      closeModal("accountModal");
     }
 
-    function renderAccountModal() {
-      const body = document.getElementById('account-modal-body');
-      if (state.user) {
-        body.innerHTML = `
-          <div class="text-center space-y-4">
-            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-ketriky-red to-amber-500 flex items-center justify-center text-2xl font-black text-white mx-auto shadow-lg">
-              ${escapeHtml(state.user.name.charAt(0).toUpperCase())}
-            </div>
-            <div>
-              <h2 class="text-xl font-bold text-white">${escapeHtml(state.user.name)}</h2>
-              <p class="text-xs text-gray-400">${escapeHtml(state.user.email)}</p>
-            </div>
-            <div class="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-around text-center">
-              <div>
-                <p class="text-xl font-black text-ketriky-gold">${state.favorites.length}</p>
-                <p class="text-[11px] text-gray-400">Dans Ma Liste</p>
-              </div>
-              <div class="w-px h-8 bg-white/10"></div>
-              <div>
-                <p class="text-xl font-black text-emerald-400">HD</p>
-                <p class="text-[11px] text-gray-400">Accès KETRIKY</p>
-              </div>
-            </div>
-            <button onclick="logoutUser()" class="w-full bg-white/10 hover:bg-ketriky-red text-white font-semibold text-sm py-3 rounded-xl transition-colors">
-              Se déconnecter
-            </button>
-          </div>
-        `;
-        return;
-      }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-      body.innerHTML = `
-        <div class="space-y-5">
-          <div>
-            <h2 class="font-display font-black text-2xl text-white">Compte <span class="text-ketriky-red">KETRIKY</span></h2>
-            <p class="text-xs text-gray-400 mt-1">Créez un profil simple pour enregistrer vos favoris et votre liste.</p>
-          </div>
-          <form onsubmit="submitAccount(event)" class="space-y-3.5">
-            <div>
-              <label class="block text-xs font-semibold text-gray-300 mb-1">Nom / Pseudo</label>
-              <input id="auth-name" type="text" required placeholder="Ex: Rakoto" class="w-full bg-black/50 border border-white/15 focus:border-ketriky-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-300 mb-1">Adresse e-mail</label>
-              <input id="auth-email" type="email" required placeholder="nom@exemple.mg" class="w-full bg-black/50 border border-white/15 focus:border-ketriky-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
-            </div>
-            <button type="submit" class="w-full bg-ketriky-red hover:bg-ketriky-redHover text-white font-bold text-sm py-3 rounded-xl shadow-[0_6px_20px_rgba(229,9,20,0.4)] transition-all">
-              Continuer sur KETRIKY
-            </button>
-          </form>
-        </div>
-      `;
-    }
-
-    function submitAccount(e) {
-      e.preventDefault();
-      const name = document.getElementById('auth-name').value.trim();
-      const email = document.getElementById('auth-email').value.trim();
-      if (!name || !email) return;
-
-      state.user = { name, email };
-      document.getElementById('account-label').textContent = name;
-      document.getElementById('account-avatar').textContent = name.charAt(0).toUpperCase();
-      closeAccountModal();
-      showToast(`Bienvenue sur KETRIKY, ${name} !`);
-      renderMain();
-    }
-
-    function logoutUser() {
-      state.user = null;
-      document.getElementById('account-label').textContent = 'Connexion';
-      document.getElementById('account-avatar').innerHTML = '<i class="fa-solid fa-user"></i>';
-      closeAccountModal();
-      showToast('Vous êtes déconnecté.');
-      renderMain();
-    }
-
-    /* ================================================================
-       UTILITAIRES
-       ================================================================ */
-    function showToast(message) {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = 'animate-toast bg-ketriky-surface/95 backdrop-blur-md border border-ketriky-gold/40 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5';
-      toast.innerHTML = `<i class="fa-solid fa-circle-check text-ketriky-gold"></i><span>${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 250);
-      }, 2600);
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
-    }
-
-    // Header scroll effect
-    window.addEventListener('scroll', () => {
-      const nav = document.getElementById('navbar');
-      if (window.scrollY > 40) nav.classList.add('nav-scrolled');
-      else nav.classList.remove('nav-scrolled');
-    });
-
-    // Close modals with Escape key
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (!document.getElementById('player-modal').classList.contains('hidden')) closePlayer();
-        else if (!document.getElementById('details-modal').classList.contains('hidden')) closeDetailsModal();
-        else if (!document.getElementById('account-modal').classList.contains('hidden')) closeAccountModal();
-      }
-    });
-
-    // Init
-    updateNavActiveState();
-    renderMain();
+    init();
   </script>
 </body>
 </html>
