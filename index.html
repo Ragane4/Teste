@@ -1,933 +1,1252 @@
 <!DOCTYPE html>
-<html lang="fr" class="h-full bg-slate-950 text-slate-100">
+<html lang="fr" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RegaRega Radio - Live FM Hardware Interface</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KETRIKY — Streaming Madagascar</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Fonts: Orbitron, Share Tech Mono & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
+          colors: {
+            ketriky: {
+              bg: '#0a0a0d',
+              surface: '#121218',
+              card: '#1a1a24',
+              red: '#e50914',
+              redHover: '#f40612',
+              gold: '#d4af37',
+              muted: '#9ca3af'
+            }
+          },
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            display: ['Orbitron', 'sans-serif'],
-            lcd: ['"Share Tech Mono"', 'monospace'],
-          },
-          colors: {
-            cyber: {
-              accent: '#00f0ff',
-              purple: '#7000ff',
-              amber: '#ffb000',
-              red: '#ff003c',
-              dark: '#0a0b10',
-              chassis: '#161922',
-            }
+            display: ['Outfit', 'Inter', 'sans-serif']
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
-    /* Texture aluminium brossé et visuel Hardware */
-    .brushed-metal {
-      background: radial-gradient(ellipse at center, rgba(30, 35, 48, 0.9) 0%, rgba(15, 17, 24, 0.98) 100%),
-                  repeating-linear-gradient(90deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 4px);
-      box-shadow: inset 0 1px 1px rgba(255,255,255,0.15), inset 0 -3px 10px rgba(0,0,0,0.8), 0 20px 50px rgba(0,0,0,0.9);
+    html, body {
+      background-color: #0a0a0d;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
     }
 
-    .lcd-screen {
-      background: #040d0a;
-      box-shadow: inset 0 0 15px rgba(0, 240, 255, 0.2), inset 0 0 5px rgba(0,0,0,0.8);
-      border: 2px solid #1a2c26;
+    /* Hide scrollbar for horizontal carousels */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
-    .knob-shadow {
-      box-shadow: 0 10px 25px rgba(0,0,0,0.8), inset 0 2px 3px rgba(255,255,255,0.3), inset 0 -3px 5px rgba(0,0,0,0.8);
+    /* Smooth card hover zoom */
+    .media-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
-    
-    .wood-panel {
-      background: #0f0b08;
-      border-left: 6px solid #2a1a0e;
-      border-right: 6px solid #2a1a0e;
+    .media-card:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 175, 55, 0.28);
+      z-index: 20;
+    }
+
+    /* Hero bottom & side gradients */
+    .hero-gradient {
+      background: linear-gradient(90deg, rgba(10,10,13,0.96) 0%, rgba(10,10,13,0.72) 45%, rgba(10,10,13,0.18) 100%),
+                  linear-gradient(0deg, #0a0a0d 0%, rgba(10,10,13,0.35) 35%, rgba(10,10,13,0.65) 100%);
+    }
+
+    /* Subtle glass header */
+    .nav-scrolled {
+      background-color: rgba(10, 10, 13, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Custom player range bar */
+    input[type="range"].player-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.22);
+      height: 5px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].player-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e50914;
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.3);
+    }
+
+    /* Modal fade animation */
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalIn 0.22s ease-out forwards;
+    }
+
+    /* Toast slide animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-toast {
+      animation: toastIn 0.25s ease-out forwards;
     }
   </style>
 </head>
-<body class="h-full flex items-center justify-center font-sans antialiased bg-cyber-dark text-slate-200 p-2 select-none overflow-hidden">
+<body class="min-h-screen flex flex-col bg-ketriky-bg text-gray-100 selection:bg-ketriky-red selection:text-white">
 
-  <!-- MAIN HARDWARE RADIO UNIT -->
-  <div class="w-full max-w-3xl brushed-metal wood-panel rounded-2xl border border-white/10 p-3 md:p-5 relative flex flex-col justify-between space-y-3 shadow-2xl my-auto">
-    
-    <!-- BRANDING & ON AIR INDICATORS HEADER -->
-    <div class="flex items-center justify-between border-b border-white/10 pb-3">
-      <div class="flex items-center space-x-3">
-        <div class="w-3 h-10 bg-gradient-to-b from-red-600 via-white to-emerald-600 rounded-sm shadow-[0_0_10px_rgba(16,185,129,0.4)]"></div>
-        <div>
-          <div class="flex items-center space-x-2">
-            <h1 class="font-display font-black text-xl md:text-2xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400 drop-shadow">
-              REGAREGA <span class="text-cyber-accent text-xs md:text-base font-normal">RADIO</span>
-            </h1>
-            <span class="bg-emerald-950/80 border border-emerald-500/40 text-emerald-400 text-[9px] font-mono px-2 py-0.5 rounded-full flex items-center space-x-1">
-              <span>🇲🇬</span>
-              <span class="font-bold">ANTALAHA</span>
+  <!-- ==================== FIXED NAVIGATION BAR ==================== -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-gradient-to-b from-black/85 to-transparent">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      
+      <!-- Logo -->
+      <div class="flex items-center gap-6 lg:gap-10">
+        <button onclick="switchTab('home')" class="flex items-center gap-2 group focus:outline-none">
+          <div class="flex flex-col leading-none text-left">
+            <span class="font-display font-black text-2xl sm:text-3xl tracking-tight text-ketriky-red drop-shadow-[0_2px_10px_rgba(229,9,20,0.45)] group-hover:scale-105 transition-transform">
+              KETRIKY
+            </span>
+            <span class="text-[9px] sm:text-[10px] font-semibold tracking-[0.28em] uppercase text-ketriky-gold mt-0.5 flex items-center gap-1">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-ketriky-gold"></span>
+              Madagascar
             </span>
           </div>
-          <p class="text-[9px] md:text-[10px] text-slate-400 font-mono tracking-widest uppercase flex items-center space-x-2 mt-0.5">
-            <span>Antalaha, Madagascar</span>
-            <span>&bull;</span>
-            <span class="text-cyber-accent font-bold flex items-center space-x-1">
-              <i data-lucide="phone" class="w-2.5 h-2.5"></i>
-              <span>+261 32 57 476 63</span>
-            </span>
-          </p>
-        </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <button data-tab="home" onclick="switchTab('home')" class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-white transition-colors">Accueil</button>
+          <button data-tab="series" onclick="switchTab('series')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-colors">Séries</button>
+          <button data-tab="films" onclick="switchTab('films')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-colors">Films</button>
+          <button data-tab="mylist" onclick="switchTab('mylist')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white transition-colors flex items-center gap-1.5">
+            Ma Liste
+            <span id="nav-fav-count" class="hidden bg-ketriky-red text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+          </button>
+        </nav>
       </div>
 
-      <!-- LED STATUS LIGHTS -->
-      <div class="flex items-center space-x-2 md:space-x-4">
-        <!-- Power / Signal LED -->
-        <div class="flex flex-col items-center space-y-0.5">
-          <span class="text-[8px] font-mono text-slate-400 uppercase">Signal</span>
-          <div id="led-signal" class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-black transition-all duration-300"></div>
+      <!-- Right Controls: Search & Account -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Live Search Bar -->
+        <div class="relative w-36 sm:w-56 md:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs sm:text-sm pointer-events-none"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Titres, genres..."
+            oninput="handleSearch(this.value)"
+            class="w-full bg-black/55 border border-white/15 focus:border-ketriky-gold/70 rounded-full pl-8 sm:pl-9 pr-8 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder-gray-400 focus:outline-none transition-colors"
+          />
+          <button id="search-clear" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs p-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
 
-        <!-- Stereo LED -->
-        <div class="flex flex-col items-center space-y-0.5">
-          <span class="text-[8px] font-mono text-slate-400 uppercase">Stereo</span>
-          <div id="led-stereo" class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-black transition-all duration-300"></div>
-        </div>
-
-        <!-- ON AIR LIVE LED BADGE -->
-        <div class="flex flex-col items-center space-y-0.5">
-          <span class="text-[8px] font-mono text-slate-400 uppercase">Status</span>
-          <div id="badge-onair" class="px-2 py-0.5 rounded bg-slate-900 border border-white/5 text-[9px] font-display font-bold text-slate-600 transition-all duration-300">
-            OFF AIR
+        <!-- Account Button -->
+        <button id="account-btn" onclick="openAccountModal()" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 rounded-full p-1 pr-2.5 sm:pr-3.5 transition-colors focus:outline-none">
+          <div id="account-avatar" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-ketriky-red to-amber-500 flex items-center justify-center text-xs font-bold text-white shadow">
+            <i class="fa-solid fa-user"></i>
           </div>
-        </div>
+          <span id="account-label" class="hidden sm:inline text-xs font-semibold text-white">Connexion</span>
+        </button>
       </div>
     </div>
 
-    <!-- ADMIN ACCESSS BUTTON BAR -->
-    <div class="flex justify-end -mt-1 -mb-1">
-      <button id="open-admin-btn" class="flex items-center space-x-1.5 text-[10px] font-mono text-cyber-accent hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-cyber-accent/30 px-2 py-1 rounded transition duration-200">
-        <i data-lucide="lock" class="w-3 h-3"></i>
-        <span>ACCÈS RÉGIE (MOT DE PASSE)</span>
+    <!-- Mobile Navigation Tabs -->
+    <div class="md:hidden flex items-center justify-around border-t border-white/10 bg-ketriky-bg/95 backdrop-blur-md px-2 py-1.5">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-link-mobile text-xs font-semibold text-white py-1 px-2.5 rounded-lg">Accueil</button>
+      <button data-tab="series" onclick="switchTab('series')" class="nav-link-mobile text-xs font-medium text-gray-400 py-1 px-2.5 rounded-lg">Séries</button>
+      <button data-tab="films" onclick="switchTab('films')" class="nav-link-mobile text-xs font-medium text-gray-400 py-1 px-2.5 rounded-lg">Films</button>
+      <button data-tab="mylist" onclick="switchTab('mylist')" class="nav-link-mobile text-xs font-medium text-gray-400 py-1 px-2.5 rounded-lg flex items-center gap-1">
+        Ma Liste
+        <span id="nav-fav-count-mobile" class="hidden bg-ketriky-red text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
       </button>
     </div>
+  </header>
 
-    <!-- CENTER CONSOLE: TUNER FREQUENCY DISPLAY & ANALOG VU METER -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
-      
-      <!-- LCD TUNER & FREQUENCY PANEL -->
-      <div class="md:col-span-2 lcd-screen rounded-xl p-3 md:p-4 flex flex-col justify-between space-y-2 relative overflow-hidden">
-        
-        <!-- Scanlines effect -->
-        <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] pointer-events-none opacity-40"></div>
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="main-content" class="flex-1 pt-24 md:pt-0 pb-16">
+    <!-- Rendered dynamically by JavaScript -->
+  </main>
 
-        <div class="flex items-center justify-between text-cyber-accent font-lcd text-[10px]">
-          <span class="flex items-center space-x-1">
-            <i data-lucide="radio" class="w-3 h-3"></i>
-            <span>ANTALAHA LIVE FM TRANSMITTER</span>
-          </span>
-          <span id="tuning-status" class="text-cyber-amber animate-pulse">PRÊT</span>
-        </div>
-
-        <!-- BIG FREQUENCY DISPLAY -->
-        <div class="flex items-baseline justify-center space-x-2 py-1">
-          <span id="freq-display" class="font-lcd text-4xl md:text-5xl font-bold text-cyber-accent tracking-widest drop-shadow-[0_0_15px_rgba(0,240,255,0.6)]">
-            107.9
-          </span>
-          <span class="font-display text-base text-cyber-accent font-bold">MHz</span>
-        </div>
-
-        <!-- ANALOG TUNING DIAL SCALE -->
-        <div class="relative w-full h-6 bg-slate-950/80 rounded border border-cyber-accent/20 overflow-hidden flex items-center px-2">
-          <div class="w-full flex justify-between text-[9px] font-lcd text-cyan-700 select-none">
-            <span>88</span><span>92</span><span>96</span><span>100</span><span class="text-cyber-accent font-bold">104</span><span>108</span>
-          </div>
-          <!-- Red Needle Indicator -->
-          <div id="freq-needle" class="absolute top-0 bottom-0 w-0.5 bg-cyber-red shadow-[0_0_8px_#ff003c] transition-all duration-700 ease-out" style="left: 88%;"></div>
-        </div>
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-white/10 bg-ketriky-surface/80 py-10 px-4 sm:px-6 lg:px-8 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+      <div>
+        <div class="font-display font-black text-2xl tracking-tight text-ketriky-red">KETRIKY</div>
+        <p class="text-xs text-gray-400 mt-1">La plateforme de streaming cinéma & séries pensée pour Madagascar.</p>
       </div>
-
-      <!-- ANALOG VU METER -->
-      <div class="lcd-screen rounded-xl p-3 h-full flex flex-col justify-between items-center relative overflow-hidden">
-        <span class="text-[9px] font-lcd text-cyber-amber uppercase tracking-widest self-start">Output Level (VU)</span>
-        
-        <!-- Needle Meter Container -->
-        <div class="relative w-full h-16 flex items-end justify-center">
-          <!-- Scale Arcs -->
-          <svg class="absolute inset-0 w-full h-full text-slate-700" viewBox="0 0 100 60">
-            <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" />
-            <path d="M 70 20 A 40 40 0 0 1 90 50" fill="none" stroke="#ff003c" stroke-width="3" />
-          </svg>
-          
-          <!-- Needle -->
-          <div id="vu-needle" class="w-0.5 h-14 bg-cyber-amber origin-bottom transition-transform duration-100 ease-out shadow-[0_0_5px_#ffb000]" style="transform: rotate(-45deg);"></div>
-        </div>
-        
-        <div class="flex justify-between w-full text-[8px] font-mono text-slate-500 px-1">
-          <span>-20dB</span>
-          <span>0dB</span>
-          <span class="text-cyber-red">+3dB</span>
-        </div>
+      <div class="flex flex-wrap justify-center gap-4 text-xs text-gray-400">
+        <button onclick="switchTab('home')" class="hover:text-white transition-colors">Accueil</button>
+        <button onclick="switchTab('series')" class="hover:text-white transition-colors">Séries</button>
+        <button onclick="switchTab('films')" class="hover:text-white transition-colors">Films</button>
+        <button onclick="switchTab('mylist')" class="hover:text-white transition-colors">Ma Liste</button>
+        <button onclick="openAccountModal()" class="hover:text-white transition-colors">Mon Compte</button>
+      </div>
+      <div class="text-xs text-gray-500">
+        &copy; 2026 <span class="text-ketriky-gold font-semibold">KETRIKY Madagascar</span>. Tous droits réservés.
       </div>
     </div>
+  </footer>
 
-    <!-- MAIN HARDWARE CONTROLS: POWER & VOLUME ONLY -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-slate-950/60 p-3 md:p-4 rounded-xl border border-white/5">
-      
-      <!-- CONTROL 1: MAIN POWER / TUNE BUTTON (PLAY / PAUSE) -->
-      <div class="flex flex-col items-center space-y-1.5">
-        <button id="master-power-btn" class="relative group w-20 h-20 rounded-full bg-gradient-to-b from-slate-700 via-slate-800 to-slate-950 p-1 knob-shadow transition duration-200 active:scale-95">
-          <div class="w-full h-full rounded-full bg-gradient-to-b from-slate-900 to-slate-950 border border-white/10 flex items-center justify-center group-hover:border-cyber-accent/50 transition">
-            <div id="power-inner-ring" class="w-12 h-12 rounded-full bg-slate-900 border-2 border-slate-700 flex items-center justify-center shadow-inner transition duration-300">
-              <i data-lucide="power" id="power-icon" class="w-6 h-6 text-slate-500 transition duration-300"></i>
-            </div>
-          </div>
-        </button>
-        <div class="text-center">
-          <span class="font-display text-[10px] font-bold tracking-widest text-slate-300 uppercase block">MASTER POWER / TUNE</span>
-          <span class="text-[8px] text-slate-500 font-mono">APPUI: ALIMENTATION DIRECTE FM</span>
-        </div>
-      </div>
-
-      <!-- CONTROL 2: ROTARY VOLUME KNOB -->
-      <div class="flex flex-col items-center space-y-1.5">
-        <div class="relative w-20 h-20 flex items-center justify-center">
-          <!-- Knob Dial -->
-          <div id="volume-knob" class="w-16 h-16 rounded-full bg-gradient-to-b from-slate-700 via-slate-800 to-slate-950 p-1 knob-shadow cursor-grab active:cursor-grabbing relative transition-transform duration-75">
-            <div class="w-full h-full rounded-full bg-slate-900 border border-white/10 relative flex items-center justify-center">
-              <!-- Indicator Notch -->
-              <div class="absolute top-1.5 w-1 h-3 bg-cyber-accent rounded-full shadow-[0_0_8px_#00f0ff]"></div>
-              <i data-lucide="volume-2" class="w-5 h-5 text-slate-600"></i>
-            </div>
-          </div>
-        </div>
-        <div class="text-center">
-          <span class="font-display text-[10px] font-bold tracking-widest text-slate-300 uppercase block">VOLUME POTENTIOMÈTRE</span>
-          <span id="volume-percentage" class="text-[9px] text-cyber-accent font-mono">80%</span>
-        </div>
-      </div>
-
+  <!-- ==================== DETAILS MODAL ==================== -->
+  <div id="details-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
+    <div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-ketriky-surface border border-white/10 rounded-2xl shadow-2xl animate-modal no-scrollbar">
+      <!-- Close Button -->
+      <button onclick="closeDetailsModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-ketriky-red text-white flex items-center justify-center transition-colors border border-white/15">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="details-modal-body"></div>
     </div>
-
-    <!-- HARDWARE FOOTER SPECS -->
-    <div class="flex justify-between items-center text-[8px] font-mono text-slate-500 border-t border-white/5 pt-2">
-      <span>MODEL: RGR-2088-MADAGASCAR</span>
-      <span class="text-emerald-400/80">ANTALAHA &bull; TEL: +261 32 57 476 63</span>
-      <span>LIVE BROADCAST NO-STOP</span>
-    </div>
-
   </div>
 
-  <!-- MODAL AUTHENTIFICATION ADMIN (PASSWORD: 01010) -->
-  <div id="auth-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-slate-900 border border-cyber-accent/40 rounded-2xl p-6 shadow-2xl space-y-5">
-      <div class="text-center space-y-2">
-        <div class="w-12 h-12 rounded-full bg-cyber-accent/10 border border-cyber-accent text-cyber-accent flex items-center justify-center mx-auto">
-          <i data-lucide="lock" class="w-6 h-6"></i>
-        </div>
-        <h3 class="font-display font-bold text-lg text-white">ACCÈS RÉGIE ACCRÉDITÉ</h3>
-        <p class="text-xs font-mono text-slate-400">Saisissez le mot de passe pour programmer la radio.</p>
-      </div>
-
-      <form id="auth-form" class="space-y-4">
+  <!-- ==================== VIDEO PLAYER MODAL ==================== -->
+  <div id="player-modal" class="hidden fixed inset-0 z-[70] bg-black flex flex-col justify-between">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between px-4 sm:px-8 py-4 bg-gradient-to-b from-black/90 to-transparent z-10">
+      <div class="flex items-center gap-3">
+        <button onclick="closePlayer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
         <div>
-          <input type="password" id="auth-password" placeholder="Mot de passe..." required 
-            class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-center text-lg tracking-widest font-mono text-white focus:border-cyber-accent outline-none">
-          <p id="auth-error" class="text-cyber-red text-xs font-mono text-center mt-2 hidden">Mot de passe incorrect !</p>
+          <p id="player-title" class="text-sm sm:text-base font-bold text-white leading-tight"></p>
+          <p id="player-subtitle" class="text-xs text-ketriky-gold"></p>
         </div>
-
-        <div class="flex space-x-2">
-          <button type="button" id="close-auth-btn" class="w-1/2 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs font-bold transition">
-            ANNULER
-          </button>
-          <button type="submit" class="w-1/2 py-2.5 rounded-lg bg-cyber-accent hover:bg-cyan-400 text-slate-950 font-display text-xs font-bold transition">
-            DEVERROUILLER
-          </button>
-        </div>
-      </form>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold bg-white/10 px-2.5 py-1 rounded-full text-gray-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Flux HD Actif
+        </span>
+        <button onclick="closePlayer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-ketriky-red text-white flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
     </div>
-  </div>
 
-  <!-- MODAL ADMINISTRATION / REGIE RADIO -->
-  <div id="admin-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="w-full max-w-4xl bg-slate-900 border border-cyber-accent/30 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
-      
-      <!-- Modal Header -->
-      <div class="p-5 border-b border-white/10 flex items-center justify-between bg-slate-950">
-        <div class="flex items-center space-x-3">
-          <i data-lucide="sliders" class="w-6 h-6 text-cyber-accent"></i>
-          <div>
-            <h2 class="font-display text-lg font-bold text-white tracking-wider">CONSOLE DE PROGRAMMATION REGARÉGA</h2>
-            <p class="text-xs font-mono text-slate-400">Gestion MP3, flux FM & vidéos YouTube en direct</p>
-          </div>
-        </div>
-        <button id="close-admin-btn" class="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-white transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+    <!-- Simulated Video Screen -->
+    <div onclick="togglePlay()" class="relative flex-1 flex items-center justify-center overflow-hidden cursor-pointer select-none">
+      <img id="player-backdrop" src="" alt="" class="w-full h-full object-cover opacity-55 transition-transform duration-700" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/60"></div>
+
+      <!-- Center Play/Pause Overlay Icon -->
+      <div id="player-center-btn" class="relative z-10 w-20 h-20 rounded-full bg-ketriky-red/90 hover:bg-ketriky-red flex items-center justify-center text-white text-2xl shadow-[0_0_40px_rgba(229,9,20,0.6)] transition-transform hover:scale-110">
+        <i id="player-center-icon" class="fa-solid fa-pause"></i>
       </div>
 
-      <!-- Navigation Tabs -->
-      <div class="flex border-b border-white/10 bg-slate-950/50 px-5 text-sm font-mono">
-        <button id="tab-library" class="py-3 px-4 border-b-2 border-cyber-accent text-cyber-accent font-bold flex items-center space-x-2">
-          <i data-lucide="music" class="w-4 h-4"></i>
-          <span>Bibliothèque Audio</span>
-        </button>
-        <button id="tab-schedule" class="py-3 px-4 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center space-x-2">
-          <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-          <span>Grille Horaires</span>
-        </button>
+      <!-- Watermark -->
+      <div class="absolute top-6 right-8 font-display font-black text-white/25 text-lg tracking-wider pointer-events-none">
+        KETRIKY
       </div>
 
-      <!-- Modal Body -->
-      <div class="p-6 overflow-y-auto space-y-6 flex-1 text-xs md:text-sm">
-        
-        <!-- SECTION 1: LIBRARY MANAGEMENT -->
-        <div id="section-library" class="space-y-6">
-          <!-- Formulaire Ajout de Morceau -->
-          <form id="add-track-form" class="bg-slate-950/80 p-4 rounded-xl border border-white/5 grid grid-cols-1 md:grid-cols-3 gap-3">
-            <h3 class="md:col-span-3 font-display font-bold text-cyber-accent text-xs uppercase tracking-wider flex items-center space-x-2">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>Ajouter une Nouvelle Piste (MP3, Web Radio, YouTube ou fichier local)</span>
-            </h3>
-            <input type="text" id="input-title" placeholder="Titre de la chanson" required class="bg-slate-900 border border-slate-700 rounded p-2 text-white focus:border-cyber-accent outline-none">
-            <input type="text" id="input-artist" placeholder="Artiste" required class="bg-slate-900 border border-slate-700 rounded p-2 text-white focus:border-cyber-accent outline-none">
-            <input type="text" id="input-url" placeholder="Lien Audio MP3 ou Lien YouTube (https://youtu.be/...)" class="bg-slate-900 border border-slate-700 rounded p-2 text-white focus:border-cyber-accent outline-none">
-            <input type="file" id="input-local-file" accept="audio/*" class="bg-slate-900 border border-slate-700 rounded p-2 text-slate-300 focus:border-cyber-accent outline-none file:mr-3 file:rounded file:border-0 file:bg-cyber-accent file:px-2 file:py-1 file:text-slate-950 file:font-bold">
-            <select id="input-slot" class="bg-slate-900 border border-slate-700 rounded p-2 text-slate-300 focus:border-cyber-accent outline-none">
-              <option value="08:00">08:00 - Morning Chill</option>
-              <option value="12:00">12:00 - Midday Beats</option>
-              <option value="16:00">16:00 - Afternoon Groove</option>
-              <option value="20:00">20:00 - Night Special</option>
-            </select>
-            <input type="text" id="input-freq" placeholder="Fréquence FM (ex: 107.9)" value="107.9" class="bg-slate-900 border border-slate-700 rounded p-2 text-white focus:border-cyber-accent outline-none">
-            <button type="submit" class="bg-cyber-accent hover:bg-cyan-400 text-slate-950 font-bold font-display rounded p-2 transition flex items-center justify-center space-x-1">
-              <i data-lucide="save" class="w-4 h-4"></i>
-              <span>ENREGISTRER</span>
+      <!-- Simulated Subtitles -->
+      <div id="player-cc-box" class="absolute bottom-8 inset-x-0 text-center px-4 pointer-events-none">
+        <span id="player-cc-text" class="inline-block bg-black/75 text-white text-xs sm:text-sm md:text-base font-medium px-4 py-1.5 rounded-lg border border-white/10">
+          « Bienvenue sur KETRIKY Madagascar — Lecture en cours... »
+        </span>
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="px-4 sm:px-8 py-4 bg-gradient-to-t from-black via-black/95 to-transparent z-10 space-y-3">
+      <!-- Progress Bar -->
+      <div class="flex items-center gap-3">
+        <span id="player-time-current" class="text-[11px] sm:text-xs font-mono text-gray-300 w-10">00:00</span>
+        <input id="player-progress" type="range" min="0" max="100" value="0" oninput="seekPlayer(this.value)" class="player-slider flex-1" />
+        <span id="player-time-total" class="text-[11px] sm:text-xs font-mono text-gray-400 w-10 text-right">02:00</span>
+      </div>
+
+      <!-- Action Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 sm:gap-4">
+          <button onclick="togglePlay()" class="text-white hover:text-ketriky-red text-lg transition-colors p-1">
+            <i id="player-play-icon" class="fa-solid fa-pause"></i>
+          </button>
+          <button onclick="skipPlayer(-10)" class="text-gray-300 hover:text-white text-sm transition-colors p-1" title="-10s">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <button onclick="skipPlayer(10)" class="text-gray-300 hover:text-white text-sm transition-colors p-1" title="+10s">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <!-- Volume -->
+          <div class="hidden sm:flex items-center gap-2 ml-2">
+            <button onclick="toggleMute()" class="text-gray-300 hover:text-white text-sm">
+              <i id="player-vol-icon" class="fa-solid fa-volume-high"></i>
             </button>
-          </form>
-
-          <!-- Liste des Pistes -->
-          <div class="space-y-2">
-            <h3 class="font-display text-xs text-slate-400 font-bold uppercase tracking-wider">Catalogue Audio Programmé</h3>
-            <div id="tracks-table" class="space-y-2">
-              <!-- Dynamique via JS -->
-            </div>
+            <input id="player-volume" type="range" min="0" max="100" value="80" oninput="setVolume(this.value)" class="player-slider w-20" />
           </div>
         </div>
 
-        <!-- SECTION 2: SCHEDULE MANAGEMENT -->
-        <div id="section-schedule" class="hidden space-y-4">
-          <div class="bg-slate-950 p-4 rounded-xl border border-white/5 space-y-3">
-            <h3 class="font-display font-bold text-cyber-amber text-xs uppercase tracking-wider flex items-center space-x-2">
-              <i data-lucide="clock" class="w-4 h-4"></i>
-              <span>Grille de Programmation Hebdomadaire</span>
-            </h3>
-            <p class="text-slate-400 text-xs">Le système diffuse automatiquement le morceau associé à l'heure courante. Si aucune piste spécifique n'est définie, le mode continu prend le relais.</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2" id="schedule-grid">
-              <!-- Dynamique via JS -->
-            </div>
-          </div>
+        <!-- Quality & Audio/Subtitles -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <select id="player-audio" onchange="updateAudioLang(this.value)" class="bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none">
+            <option value="VF" class="bg-ketriky-surface">Audio : VF</option>
+            <option value="VOSTFR" class="bg-ketriky-surface">Sous-titres : VOSTFR</option>
+            <option value="MG" class="bg-ketriky-surface">Malagasy (MG)</option>
+          </select>
+          <select id="player-quality" onchange="showToast('Qualité réglée sur ' + this.value)" class="bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none">
+            <option value="1080p HD" class="bg-ketriky-surface">1080p HD</option>
+            <option value="720p" class="bg-ketriky-surface">720p</option>
+            <option value="480p (Éco)" class="bg-ketriky-surface">480p (Éco)</option>
+          </select>
         </div>
-
       </div>
-
-      <!-- Modal Footer -->
-      <div class="p-4 border-t border-white/10 bg-slate-950 flex justify-between items-center text-xs font-mono text-slate-400">
-        <span id="admin-status">Base de données synchronisée</span>
-        <button id="btn-jingle" class="bg-cyber-red/20 hover:bg-cyber-red text-cyber-red hover:text-white border border-cyber-red/40 px-3 py-1.5 rounded transition flex items-center space-x-1.5 font-bold">
-          <i data-lucide="zap" class="w-4 h-4"></i>
-          <span>LANCER JINGLE ANTENNE</span>
-        </button>
-      </div>
-
     </div>
   </div>
 
-  <!-- Audio Elements & Hidden YouTube API Container -->
-  <audio id="audio-player" crossorigin="anonymous"></audio>
-  <div id="youtube-player-container" class="hidden"></div>
+  <!-- ==================== ACCOUNT / AUTH MODAL ==================== -->
+  <div id="account-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="relative w-full max-w-md bg-ketriky-surface border border-white/15 rounded-2xl p-6 sm:p-8 shadow-2xl animate-modal">
+      <button onclick="closeAccountModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white p-1">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <div id="account-modal-body"></div>
+    </div>
+  </div>
 
-  <!-- Load YouTube IFrame Player API -->
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Application Logic -->
   <script>
-    const DEFAULT_PASSWORD = '01010';
+    /* ================================================================
+       CATALOGUE KETRIKY (Films & Séries avec visuels haute qualité)
+       ================================================================ */
+    const FALLBACK_IMG = 'https://placehold.co/600x900/121218/d4af37?text=KETRIKY';
+    const FALLBACK_BG = 'https://placehold.co/1280x720/121218/e50914?text=KETRIKY';
 
-    // Playlist default live YouTube
-    let liveStreams = [
-      { id: 1, title: "01", artist: "YouTube", freq: "107.9", timeSlot: "08:00", url: "https://www.youtube.com/watch?v=CAbrBMKZgwg&list=RDCAbrBMKZgwg&start_radio=1", type: "youtube", youtubeId: "CAbrBMKZgwg" },
-      { id: 2, title: "02", artist: "YouTube", freq: "107.9", timeSlot: "12:00", url: "https://www.youtube.com/watch?v=Uk1J2dznF0k&list=RDUk1J2dznF0k&start_radio=1", type: "youtube", youtubeId: "Uk1J2dznF0k" },
-      { id: 3, title: "03", artist: "YouTube", freq: "107.9", timeSlot: "16:00", url: "https://www.youtube.com/watch?v=w9aIXY3rHv8&list=RDw9aIXY3rHv8&start_radio=1", type: "youtube", youtubeId: "w9aIXY3rHv8" },
-      { id: 4, title: "04", artist: "YouTube", freq: "107.9", timeSlot: "20:00", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", type: "youtube", youtubeId: "dQw4w9WgXcQ" },
-      { id: 5, title: "05", artist: "YouTube", freq: "107.9", timeSlot: "20:00", url: "https://www.youtube.com/watch?v=ScMzIvxBSi4", type: "youtube", youtubeId: "ScMzIvxBSi4" },
-      { id: 6, title: "06", artist: "YouTube", freq: "107.9", timeSlot: "20:00", url: "https://www.youtube.com/watch?v=2Vv-BfVoR4g", type: "youtube", youtubeId: "2Vv-BfVoR4g" }
+    const GENRES = ['Tous', 'Action', 'Aventure', 'Drama', 'Comédie', 'Sci-Fi', 'Horreur', 'Animation', 'Documentaire'];
+
+    const CATALOG = [
+      {
+        id: 'k1',
+        title: 'Les Gardiens de la Grande Île',
+        type: 'series',
+        genres: ['Aventure', 'Action', 'Drama'],
+        year: 2026,
+        rating: 9.1,
+        duration: '2 Saisons',
+        seasons: 2,
+        episodesCount: 6,
+        audio: ['VF', 'Malagasy', 'VOSTFR'],
+        featured: true,
+        trending: true,
+        isNew: true,
+        badge: 'Original KETRIKY',
+        poster: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Des Hautes Terres jusqu'à l'Allée des Baobabs, une unité secrète se bat pour protéger un patrimoine millénaire menacé par des trafiquants internationaux."
+      },
+      {
+        id: 'k2',
+        title: 'Horizons Rouges',
+        type: 'movie',
+        genres: ['Sci-Fi', 'Action'],
+        year: 2025,
+        rating: 8.7,
+        duration: '2h 14min',
+        audio: ['VF', 'VOSTFR'],
+        trending: true,
+        isNew: false,
+        badge: 'Top 10 Madagascar',
+        poster: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "En 2089, alors que les communications satellites s'effondrent au-dessus de l'océan Indien, une ingénieure découvre un signal venu de l'espace lointain."
+      },
+      {
+        id: 'k3',
+        title: 'Nuit sur Antananarivo',
+        type: 'series',
+        genres: ['Drama', 'Action'],
+        year: 2026,
+        rating: 8.9,
+        duration: '1 Saison',
+        seasons: 1,
+        episodesCount: 8,
+        audio: ['VF', 'Malagasy'],
+        trending: true,
+        isNew: true,
+        badge: 'Nouveau',
+        poster: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Entre intrigues politiques et amitiés trahies, un jeune journaliste d'investigation suit la piste d'un dossier brûlant dans la capitale."
+      },
+      {
+        id: 'k4',
+        title: 'La Dernière Vanille',
+        type: 'movie',
+        genres: ['Drama', 'Aventure'],
+        year: 2025,
+        rating: 8.6,
+        duration: '1h 52min',
+        audio: ['Malagasy', 'VF', 'VOSTFR'],
+        trending: true,
+        isNew: false,
+        badge: 'Sélection SAVA',
+        poster: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Dans le nord-est de Madagascar, deux frères que tout oppose doivent s'unir pour sauver la plantation familiale avant la fin de la saison des pluies."
+      },
+      {
+        id: 'k5',
+        title: 'Rires en Taxi-Brousse',
+        type: 'movie',
+        genres: ['Comédie', 'Aventure'],
+        year: 2024,
+        rating: 8.1,
+        duration: '1h 38min',
+        audio: ['Malagasy', 'VF'],
+        trending: false,
+        isNew: false,
+        badge: 'Succès local',
+        poster: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Un trajet mouvementé entre Tana et Mahajanga rassemble une bande de voyageurs hauts en couleur pour le road-trip le plus imprévisible de leur vie."
+      },
+      {
+        id: 'k6',
+        title: 'Les Ombres du Tsingy',
+        type: 'movie',
+        genres: ['Horreur', 'Aventure'],
+        year: 2026,
+        rating: 7.9,
+        duration: '1h 45min',
+        audio: ['VF', 'VOSTFR'],
+        trending: false,
+        isNew: true,
+        badge: 'Frisson',
+        poster: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Une équipe de spéléologues s'aventure au cœur d'un labyrinthe de pierre oublié et découvre que le silence cache une présence ancienne."
+      },
+      {
+        id: 'k7',
+        title: 'Chroniques de Nosy Be',
+        type: 'series',
+        genres: ['Drama', 'Comédie'],
+        year: 2025,
+        rating: 8.3,
+        duration: '3 Saisons',
+        seasons: 3,
+        episodesCount: 5,
+        audio: ['VF', 'Malagasy'],
+        trending: false,
+        isNew: false,
+        badge: 'Populaire',
+        poster: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Les histoires croisées de jeunes entrepreneurs, musiciens et pêcheurs sur l'île aux parfums, entre rêves d'avenir et traditions."
+      },
+      {
+        id: 'k8',
+        title: 'Lémuriens : Royaumes Cachés',
+        type: 'movie',
+        genres: ['Documentaire', 'Aventure'],
+        year: 2025,
+        rating: 9.4,
+        duration: '1h 28min',
+        audio: ['VF', 'Malagasy', 'VOSTFR'],
+        trending: true,
+        isNew: false,
+        badge: '4K Nature',
+        poster: 'https://images.unsplash.com/photo-1534567153574-2b12153a87f0?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1534567153574-2b12153a87f0?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Un documentaire époustouflant filmé dans les forêts primaires de l'est, révélant la vie secrète de la faune unique de Madagascar."
+      },
+      {
+        id: 'k9',
+        title: 'L’Éveil des Étoiles',
+        type: 'series',
+        genres: ['Sci-Fi', 'Aventure'],
+        year: 2026,
+        rating: 8.8,
+        duration: '2 Saisons',
+        seasons: 2,
+        episodesCount: 6,
+        audio: ['VF', 'VOSTFR'],
+        trending: false,
+        isNew: true,
+        badge: 'Nouvelle Saison',
+        poster: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Des explorateurs de l'espace tentent de cartographier une nébuleuse inconnue avant qu'une tempête magnétique ne ferme le portail de retour."
+      },
+      {
+        id: 'k10',
+        title: 'Aventure à Morondava',
+        type: 'movie',
+        genres: ['Animation', 'Aventure', 'Comédie'],
+        year: 2024,
+        rating: 8.5,
+        duration: '1h 32min',
+        audio: ['VF', 'Malagasy'],
+        trending: false,
+        isNew: false,
+        badge: 'Famille',
+        poster: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Un jeune caméléon curieux quitte son village pour traverser la grande savane et retrouver le légendaire baobab doré."
+      },
+      {
+        id: 'k11',
+        title: 'Vitesse Maximale',
+        type: 'movie',
+        genres: ['Action', 'Drama'],
+        year: 2025,
+        rating: 8.0,
+        duration: '2h 03min',
+        audio: ['VF', 'VOSTFR'],
+        trending: false,
+        isNew: false,
+        badge: 'Action Non-Stop',
+        poster: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Un pilote de rallye retiré des circuits reprend le volant pour une dernière course nocturne afin de blanchir le nom de son équipe."
+      },
+      {
+        id: 'k12',
+        title: 'Cyber Océan',
+        type: 'series',
+        genres: ['Sci-Fi', 'Animation'],
+        year: 2026,
+        rating: 8.7,
+        duration: '1 Saison',
+        seasons: 1,
+        episodesCount: 6,
+        audio: ['VOSTFR', 'VF'],
+        trending: true,
+        isNew: true,
+        badge: 'Anime',
+        poster: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80',
+        backdrop: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1400&q=80',
+        synopsis: "Dans des cités flottantes ultra-connectées, une hackeuse de génie découvre le secret qui alimente les océans artificiels."
+      }
     ];
 
-    let currentStreamIndex = 0;
-    let isPoweredOn = false;
-    let isMuted = false;
-    let volumeLevel = 1;
-    let isAdminUnlocked = false;
-
-    // YouTube API Player reference
-    let ytPlayer = null;
-    let isYouTubeReady = false;
-
-    // Audio Context & Web Audio API
-    const audio = document.getElementById('audio-player');
-    let audioContext, analyser, dataArray;
-
-    // DOM Elements Hardware
-    const masterPowerBtn = document.getElementById('master-power-btn');
-    const powerInnerRing = document.getElementById('power-inner-ring');
-    const powerIcon = document.getElementById('power-icon');
-    
-    const ledSignal = document.getElementById('led-signal');
-    const ledStereo = document.getElementById('led-stereo');
-    const badgeOnAir = document.getElementById('badge-onair');
-    const tuningStatus = document.getElementById('tuning-status');
-    const freqDisplay = document.getElementById('freq-display');
-    const freqNeedle = document.getElementById('freq-needle');
-    
-    const volumeKnob = document.getElementById('volume-knob');
-    const volumePercentage = document.getElementById('volume-percentage');
-    const vuNeedle = document.getElementById('vu-needle');
-
-    // DOM Elements Auth & Admin
-    const openAdminBtn = document.getElementById('open-admin-btn');
-    const authModal = document.getElementById('auth-modal');
-    const authForm = document.getElementById('auth-form');
-    const authPassword = document.getElementById('auth-password');
-    const authError = document.getElementById('auth-error');
-    const closeAuthBtn = document.getElementById('close-auth-btn');
-
-    const adminModal = document.getElementById('admin-modal');
-    const closeAdminBtn = document.getElementById('close-admin-btn');
-    const tabLibrary = document.getElementById('tab-library');
-    const tabSchedule = document.getElementById('tab-schedule');
-    const sectionLibrary = document.getElementById('section-library');
-    const sectionSchedule = document.getElementById('section-schedule');
-    const addTrackForm = document.getElementById('add-track-form');
-    const inputLocalFile = document.getElementById('input-local-file');
-    const tracksTable = document.getElementById('tracks-table');
-    const scheduleGrid = document.getElementById('schedule-grid');
-    const btnJingle = document.getElementById('btn-jingle');
-
-    function getCurrentStream() {
-      if (!liveStreams.length) return null;
-      if (currentStreamIndex < 0) currentStreamIndex = 0;
-      if (currentStreamIndex >= liveStreams.length) currentStreamIndex = liveStreams.length - 1;
-      return liveStreams[currentStreamIndex];
-    }
-
-    function stopYouTubePlayback() {
-      if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
-        try {
-          ytPlayer.stopVideo();
-        } catch (error) {
-          console.warn('Impossible d’arrêter la lecture YouTube:', error);
-        }
+    /* ================================================================
+       ÉTAT DE L'APPLICATION (en mémoire de session)
+       ================================================================ */
+    const state = {
+      activeTab: 'home',
+      selectedGenre: 'Tous',
+      searchQuery: '',
+      user: null, // { name, email }
+      favorites: ['k1', 'k8'], // quelques favoris de démo
+      activeDetailId: null,
+      selectedSeason: 1,
+      player: {
+        isOpen: false,
+        isPlaying: true,
+        progress: 12,
+        totalSeconds: 120,
+        intervalId: null,
+        muted: false,
+        volume: 80
       }
+    };
+
+    /* ================================================================
+       NAVIGATION & RENDU PRINCIPAL
+       ================================================================ */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      state.selectedGenre = 'Tous';
+      state.searchQuery = '';
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) searchInput.value = '';
+      document.getElementById('search-clear').classList.add('hidden');
+
+      updateNavActiveState();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Callback pour l'API YouTube IFrame
-    function onYouTubeIframeAPIReady() {
-      ytPlayer = new YT.Player('youtube-player-container', {
-        height: '0',
-        width: '0',
-        events: {
-          'onReady': () => { isYouTubeReady = true; },
-          'onStateChange': (event) => {
-            if (!liveStreams.length) return;
-            if (event.data === YT.PlayerState.ENDED && isPoweredOn) {
-              currentStreamIndex = (currentStreamIndex + 1) % liveStreams.length;
-              playCurrentStream();
-            }
-          }
-        }
+    function updateNavActiveState() {
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-link px-3 py-2 rounded-lg text-sm transition-colors flex items-center gap-1.5 ${
+          isActive ? 'font-bold text-white bg-white/10' : 'font-medium text-gray-300 hover:text-white'
+        }`;
+      });
+      document.querySelectorAll('.nav-link-mobile').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-link-mobile text-xs py-1 px-2.5 rounded-lg flex items-center gap-1 ${
+          isActive ? 'font-bold text-white bg-ketriky-red/25 border border-ketriky-red/40' : 'font-medium text-gray-400'
+        }`;
+      });
+      updateFavBadges();
+    }
+
+    function updateFavBadges() {
+      const count = state.favorites.length;
+      ['nav-fav-count', 'nav-fav-count-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = count;
+        if (count > 0) el.classList.remove('hidden');
+        else el.classList.add('hidden');
       });
     }
 
-    // Helper pour extraire l'ID d'une vidéo YouTube depuis n'importe quelle URL
-    function extractYouTubeId(url) {
-      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-      const match = url.match(regExp);
-      return (match && match[2].length === 11) ? match[2] : null;
+    function handleSearch(value) {
+      state.searchQuery = value.trim().toLowerCase();
+      const clearBtn = document.getElementById('search-clear');
+      if (state.searchQuery.length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+      renderMain();
     }
 
-    function applyPowerState(nextState) {
-      isPoweredOn = nextState;
-      if (nextState) {
-        initWebAudio();
-        if (audioContext && audioContext.state === 'suspended') {
-          audioContext.resume();
-        }
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleSearch('');
+    }
 
-        playStaticNoise();
+    function setGenre(genre) {
+      state.selectedGenre = genre;
+      renderMain();
+    }
 
-        powerInnerRing.className = "w-16 h-16 rounded-full bg-slate-900 border-2 border-cyber-accent flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.5)] transition duration-300";
-        powerIcon.className = "w-8 h-8 text-cyber-accent transition duration-300";
+    function renderMain() {
+      const main = document.getElementById('main-content');
 
-        ledSignal.className = "w-3.5 h-3.5 rounded-full bg-emerald-400 border border-black shadow-[0_0_10px_#34d399]";
-        ledStereo.className = "w-3.5 h-3.5 rounded-full bg-cyber-accent border border-black shadow-[0_0_10px_#00f0ff]";
+      // Mode recherche en direct
+      if (state.searchQuery.length > 0) {
+        const results = CATALOG.filter(item =>
+          item.title.toLowerCase().includes(state.searchQuery) ||
+          item.genres.some(g => g.toLowerCase().includes(state.searchQuery)) ||
+          item.synopsis.toLowerCase().includes(state.searchQuery)
+        );
+        main.innerHTML = `
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-28">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-white">Résultats pour « <span class="text-ketriky-gold">${escapeHtml(state.searchQuery)}</span> »</h1>
+                <p class="text-sm text-gray-400 mt-1">${results.length} titre(s) trouvé(s)</p>
+              </div>
+              <button onclick="clearSearch()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg text-white">Effacer</button>
+            </div>
+            ${results.length ? renderGrid(results) : renderEmptyState('Aucun résultat trouvé', 'Essayez un autre titre ou un genre comme Action, Aventure ou Drama.')}
+          </section>
+        `;
+        return;
+      }
 
-        badgeOnAir.className = "px-3 py-1 rounded bg-red-600 border border-red-400 text-[11px] font-display font-bold text-white shadow-[0_0_12px_rgba(255,0,60,0.8)] animate-pulse";
-        badgeOnAir.textContent = "ON AIR";
+      if (state.activeTab === 'home') {
+        renderHome(main);
+      } else if (state.activeTab === 'series') {
+        renderCatalogPage(main, 'series', 'Séries', 'Explorez les meilleures séries malgaches et internationales par genre.');
+      } else if (state.activeTab === 'films') {
+        renderCatalogPage(main, 'movie', 'Films', 'Du grand spectacle, de l’action, des comédies et des documentaires en HD.');
+      } else if (state.activeTab === 'mylist') {
+        renderMyList(main);
+      }
+    }
 
-        tuningStatus.textContent = "VERROUILLÉ";
-        tuningStatus.className = "text-emerald-400 font-bold";
+    function renderHome(main) {
+      const hero = CATALOG.find(i => i.featured) || CATALOG[0];
+      const isFav = state.favorites.includes(hero.id);
+      const trending = CATALOG.filter(i => i.trending);
+      const seriesList = CATALOG.filter(i => i.type === 'series');
+      const moviesList = CATALOG.filter(i => i.type === 'movie');
+      const newReleases = CATALOG.filter(i => i.isNew);
 
-        playCurrentStream();
+      main.innerHTML = `
+        <!-- HERO BANNER -->
+        <section class="relative w-full min-h-[70vh] md:min-h-[82vh] flex items-end overflow-hidden">
+          <img src="${hero.backdrop}" onerror="this.src='${FALLBACK_BG}'" alt="${hero.title}" class="absolute inset-0 w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 hero-gradient"></div>
+
+          <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-12 pt-28 md:pb-16">
+            <div class="max-w-2xl space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-ketriky-red text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow">
+                  ${hero.badge}
+                </span>
+                <span class="bg-black/60 border border-ketriky-gold/50 text-ketriky-gold text-[11px] font-semibold px-2.5 py-1 rounded-md">
+                  <i class="fa-solid fa-star mr-1"></i>${hero.rating}/10
+                </span>
+                <span class="text-xs font-medium text-gray-200">${hero.year} • ${hero.duration}</span>
+              </div>
+
+              <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.08] drop-shadow-lg">
+                ${hero.title}
+              </h1>
+
+              <div class="flex flex-wrap gap-2">
+                ${hero.genres.map(g => `<span class="text-xs font-medium text-gray-200 bg-white/10 backdrop-blur-sm px-2.5 py-1 rounded-full">${g}</span>`).join('')}
+              </div>
+
+              <p class="text-sm sm:text-base text-gray-200 leading-relaxed max-w-xl line-clamp-3">
+                ${hero.synopsis}
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button onclick="openPlayer('${hero.id}')" class="flex items-center gap-2.5 bg-ketriky-red hover:bg-ketriky-redHover text-white font-bold text-sm sm:text-base px-6 py-3 rounded-xl shadow-[0_8px_24px_rgba(229,9,20,0.45)] transition-all hover:scale-105">
+                  <i class="fa-solid fa-play"></i>
+                  Regarder
+                </button>
+                <button onclick="toggleFavorite('${hero.id}', event)" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white font-semibold text-sm sm:text-base px-5 py-3 rounded-xl transition-all">
+                  <i class="fa-solid ${isFav ? 'fa-check text-ketriky-gold' : 'fa-plus'}"></i>
+                  ${isFav ? 'Dans Ma Liste' : 'Ma Liste'}
+                </button>
+                <button onclick="openDetails('${hero.id}')" class="flex items-center gap-2 bg-black/50 hover:bg-black/75 border border-white/15 text-gray-200 font-semibold text-sm px-4 py-3 rounded-xl transition-colors">
+                  <i class="fa-solid fa-circle-info"></i>
+                  Plus d'infos
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HORIZONTAL CAROUSELS -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 -mt-4 relative z-20">
+          ${renderCarousel('Tendances à Madagascar', trending, 'fa-fire text-ketriky-red')}
+          ${renderCarousel('Séries populaires', seriesList, 'fa-tv text-ketriky-gold')}
+          ${renderCarousel('Films à ne pas manquer', moviesList, 'fa-film text-ketriky-red')}
+          ${renderCarousel('Nouveautés', newReleases, 'fa-sparkles text-ketriky-gold')}
+        </div>
+      `;
+    }
+
+    function renderCarousel(title, items, iconClass) {
+      return `
+        <section>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+              <i class="fa-solid ${iconClass}"></i>
+              ${title}
+            </h2>
+            <span class="text-xs text-gray-400 hidden sm:inline">Glisser pour explorer →</span>
+          </div>
+          <div class="flex gap-4 overflow-x-auto no-scrollbar pb-3 snap-x">
+            ${items.map(item => `<div class="w-40 sm:w-48 md:w-52 shrink-0 snap-start">${renderMediaCard(item)}</div>`).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCatalogPage(main, type, title, subtitle) {
+      const baseList = CATALOG.filter(i => i.type === type);
+      const filtered = state.selectedGenre === 'Tous'
+        ? baseList
+        : baseList.filter(i => i.genres.includes(state.selectedGenre));
+
+      main.innerHTML = `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-28 space-y-6">
+          <div>
+            <h1 class="font-display font-black text-3xl sm:text-4xl text-white">${title}</h1>
+            <p class="text-sm text-gray-400 mt-1">${subtitle}</p>
+          </div>
+
+          <!-- Genre Filter Pills -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+            ${GENRES.map(genre => {
+              const active = state.selectedGenre === genre;
+              return `
+                <button onclick="setGenre('${genre}')" class="shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all border ${
+                  active
+                    ? 'bg-ketriky-red border-ketriky-red text-white shadow-[0_4px_14px_rgba(229,9,20,0.4)]'
+                    : 'bg-ketriky-surface border-white/10 text-gray-300 hover:border-ketriky-gold/50 hover:text-white'
+                }">
+                  ${genre}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${filtered.length
+            ? renderGrid(filtered)
+            : renderEmptyState('Aucun titre dans ce genre', `Aucun résultat pour « ${state.selectedGenre} » pour le moment.`)
+          }
+        </section>
+      `;
+    }
+
+    function renderMyList(main) {
+      const favItems = CATALOG.filter(i => state.favorites.includes(i.id));
+      main.innerHTML = `
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-28 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display font-black text-3xl sm:text-4xl text-white">Ma Liste</h1>
+              <p class="text-sm text-gray-400 mt-1">
+                ${state.user
+                  ? `Favoris enregistrés pour <span class="text-ketriky-gold font-semibold">${escapeHtml(state.user.name)}</span>.`
+                  : 'Connectez-vous pour synchroniser vos films et séries favoris.'
+                }
+              </p>
+            </div>
+            ${!state.user ? `
+              <button onclick="openAccountModal()" class="bg-ketriky-red hover:bg-ketriky-redHover text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
+                <i class="fa-solid fa-user-plus mr-1.5"></i>Créer un compte
+              </button>
+            ` : ''}
+          </div>
+
+          ${favItems.length
+            ? renderGrid(favItems)
+            : renderEmptyState('Votre liste est vide', 'Ajoutez des films et séries en cliquant sur le bouton + pour les retrouver ici.')
+          }
+        </section>
+      `;
+    }
+
+    function renderGrid(items) {
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+          ${items.map(renderMediaCard).join('')}
+        </div>
+      `;
+    }
+
+    function renderMediaCard(item) {
+      const isFav = state.favorites.includes(item.id);
+      return `
+        <div onclick="openDetails('${item.id}')" class="media-card group relative bg-ketriky-card rounded-xl overflow-hidden cursor-pointer border border-white/5 flex flex-col">
+          <div class="relative aspect-[2/3] w-full overflow-hidden bg-ketriky-surface">
+            <img src="${item.poster}" onerror="this.src='${FALLBACK_IMG}'" alt="${item.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-ketriky-bg via-transparent to-black/30 opacity-90"></div>
+
+            <!-- Top badge -->
+            <span class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-sm border border-white/10 text-[10px] font-bold px-2 py-0.5 rounded-md text-ketriky-gold">
+              <i class="fa-solid fa-star mr-1"></i>${item.rating}
+            </span>
+
+            <!-- Quick Favorite Button -->
+            <button
+              onclick="toggleFavorite('${item.id}', event)"
+              title="${isFav ? 'Retirer de Ma Liste' : 'Ajouter à Ma Liste'}"
+              class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center text-xs transition-all border ${
+                isFav
+                  ? 'bg-ketriky-red border-ketriky-red text-white shadow-lg'
+                  : 'bg-black/65 border-white/25 text-white hover:bg-white/20'
+              }"
+            >
+              <i class="fa-solid ${isFav ? 'fa-check' : 'fa-plus'}"></i>
+            </button>
+
+            <!-- Hover Play Icon -->
+            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+              <div class="w-12 h-12 rounded-full bg-ketriky-red/90 flex items-center justify-center text-white text-lg shadow-xl">
+                <i class="fa-solid fa-play ml-0.5"></i>
+              </div>
+            </div>
+
+            <!-- Bottom Meta -->
+            <div class="absolute bottom-2.5 inset-x-2.5">
+              <h3 class="font-bold text-sm text-white leading-snug line-clamp-1">${item.title}</h3>
+              <div class="flex items-center justify-between text-[11px] text-gray-300 mt-1">
+                <span>${item.year} • ${item.type === 'series' ? 'Série' : 'Film'}</span>
+                <span class="text-ketriky-gold font-medium truncate max-w-[80px]">${item.genres[0]}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmptyState(title, subtitle) {
+      return `
+        <div class="bg-ketriky-surface/70 border border-white/10 rounded-2xl p-10 text-center max-w-lg mx-auto my-8">
+          <div class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mx-auto text-gray-400 text-2xl mb-4">
+            <i class="fa-solid fa-film"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">${title}</h3>
+          <p class="text-sm text-gray-400 mt-1">${subtitle}</p>
+        </div>
+      `;
+    }
+
+    /* ================================================================
+       FAVORIS (Ma Liste)
+       ================================================================ */
+    function toggleFavorite(id, event) {
+      if (event) event.stopPropagation();
+      const idx = state.favorites.indexOf(id);
+      const item = CATALOG.find(i => i.id === id);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        showToast(`« ${item.title} » retiré de Ma Liste`);
       } else {
-        audio.pause();
-        stopYouTubePlayback();
-
-        powerInnerRing.className = "w-16 h-16 rounded-full bg-slate-900 border-2 border-slate-700 flex items-center justify-center shadow-inner transition duration-300";
-        powerIcon.className = "w-8 h-8 text-slate-500 transition duration-300";
-
-        ledSignal.className = "w-3.5 h-3.5 rounded-full bg-slate-800 border border-black";
-        ledStereo.className = "w-3.5 h-3.5 rounded-full bg-slate-800 border border-black";
-
-        badgeOnAir.className = "px-3 py-1 rounded bg-slate-900 border border-white/5 text-[11px] font-display font-bold text-slate-600";
-        badgeOnAir.textContent = "OFF AIR";
-
-        tuningStatus.textContent = "STANDBY";
-        tuningStatus.className = "text-slate-600 font-bold";
+        state.favorites.push(id);
+        showToast(`« ${item.title} » ajouté à Ma Liste`);
+      }
+      updateFavBadges();
+      renderMain();
+      if (state.activeDetailId === id && !document.getElementById('details-modal').classList.contains('hidden')) {
+        openDetails(id);
       }
     }
 
-    function syncMuteState() {
-      const effectiveVolume = isPoweredOn && !isMuted ? volumeLevel : 0;
-      audio.volume = effectiveVolume;
-      if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
-        ytPlayer.setVolume(isPoweredOn && !isMuted ? volumeLevel * 100 : 0);
-      }
+    /* ================================================================
+       MODALE DE DÉTAILS
+       ================================================================ */
+    function openDetails(id) {
+      const item = CATALOG.find(i => i.id === id);
+      if (!item) return;
+      state.activeDetailId = id;
+      state.selectedSeason = 1;
+      renderDetailsModalContent(item);
+      document.getElementById('details-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      isPoweredOn = false;
-      isMuted = false;
-      volumeLevel = 1;
-      audio.volume = 0;
-      applyPowerState(false);
-      updateKnobRotation();
-      setupEventListeners();
-      renderTracksList();
-      renderScheduleGrid();
+    function selectSeason(seasonNum) {
+      state.selectedSeason = Number(seasonNum);
+      const item = CATALOG.find(i => i.id === state.activeDetailId);
+      if (item) renderDetailsModalContent(item);
+    }
+
+    function renderDetailsModalContent(item) {
+      const isFav = state.favorites.includes(item.id);
+      const body = document.getElementById('details-modal-body');
+
+      let episodesHtml = '';
+      if (item.type === 'series') {
+        const count = item.episodesCount || 5;
+        const seasonOptions = Array.from({ length: item.seasons || 1 }, (_, i) =>
+          `<option value="${i + 1}" ${state.selectedSeason === i + 1 ? 'selected' : ''} class="bg-ketriky-surface">Saison ${i + 1}</option>`
+        ).join('');
+        const episodeRows = Array.from({ length: count }, (_, i) => {
+          const ep = i + 1;
+          return `
+            <div class="flex items-center justify-between gap-4 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-lg font-bold text-gray-500 w-6 text-center">${ep}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-white truncate">Épisode ${ep} — Chapitre ${ep}</p>
+                  <p class="text-xs text-gray-400">42 min • HD</p>
+                </div>
+              </div>
+              <button onclick="openPlayer('${item.id}', 'Saison ${state.selectedSeason} • Épisode ${ep}')" class="shrink-0 w-9 h-9 rounded-full bg-ketriky-red hover:bg-ketriky-redHover text-white flex items-center justify-center text-xs transition-transform hover:scale-105">
+                <i class="fa-solid fa-play ml-0.5"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        episodesHtml = `
+          <div class="pt-4 border-t border-white/10 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-white">Épisodes</h3>
+              <select onchange="selectSeason(this.value)" class="bg-ketriky-card border border-white/15 text-xs font-semibold text-white rounded-lg px-3 py-2 focus:outline-none">
+                ${seasonOptions}
+              </select>
+            </div>
+            <div class="space-y-2.5">${episodeRows}</div>
+          </div>
+        `;
+      }
+
+      body.innerHTML = `
+        <!-- Backdrop -->
+        <div class="relative h-56 sm:h-72 w-full overflow-hidden">
+          <img src="${item.backdrop}" onerror="this.src='${FALLBACK_BG}'" alt="${item.title}" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-ketriky-surface via-ketriky-surface/40 to-transparent"></div>
+          <div class="absolute bottom-4 left-5 right-5 sm:left-8 sm:right-8">
+            <span class="inline-block bg-ketriky-red text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded mb-2">${item.badge}</span>
+            <h2 class="font-display font-black text-2xl sm:text-4xl text-white drop-shadow">${item.title}</h2>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-5 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+            <span class="text-ketriky-gold font-bold"><i class="fa-solid fa-star mr-1"></i>${item.rating}/10</span>
+            <span class="text-gray-400">•</span>
+            <span class="text-gray-200">${item.year}</span>
+            <span class="text-gray-400">•</span>
+            <span class="text-gray-200">${item.duration}</span>
+            <span class="text-gray-400">•</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${item.audio.map(a => `<span class="bg-white/10 text-gray-200 text-[11px] font-semibold px-2 py-0.5 rounded">${a}</span>`).join('')}
+            </div>
+          </div>
+
+          <p class="text-sm sm:text-base text-gray-300 leading-relaxed">${item.synopsis}</p>
+
+          <div class="flex flex-wrap gap-2">
+            ${item.genres.map(g => `<span class="text-xs font-medium bg-ketriky-card border border-white/10 text-gray-200 px-3 py-1 rounded-full">${g}</span>`).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="openPlayer('${item.id}')" class="flex items-center gap-2 bg-ketriky-red hover:bg-ketriky-redHover text-white font-bold text-sm px-6 py-3 rounded-xl transition-transform hover:scale-105">
+              <i class="fa-solid fa-play"></i>
+              Regarder maintenant
+            </button>
+            <button onclick="toggleFavorite('${item.id}')" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-sm px-5 py-3 rounded-xl transition-colors">
+              <i class="fa-solid ${isFav ? 'fa-check text-ketriky-gold' : 'fa-plus'}"></i>
+              ${isFav ? 'Dans Ma Liste' : 'Ajouter à Ma Liste'}
+            </button>
+          </div>
+
+          ${episodesHtml}
+        </div>
+      `;
+    }
+
+    function closeDetailsModal() {
+      document.getElementById('details-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      state.activeDetailId = null;
+    }
+
+    /* ================================================================
+       LECTEUR VIDÉO SIMULÉ
+       ================================================================ */
+    function openPlayer(id, subtitle = '') {
+      const item = CATALOG.find(i => i.id === id);
+      if (!item) return;
+
+      closeDetailsModal();
+      state.player.isOpen = true;
+      state.player.isPlaying = true;
+      state.player.progress = 8;
+
+      document.getElementById('player-title').textContent = item.title;
+      document.getElementById('player-subtitle').textContent = subtitle || `${item.year} • ${item.duration} • ${item.genres.join(', ')}`;
+      document.getElementById('player-backdrop').src = item.backdrop;
+      document.getElementById('player-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+
+      updatePlayerIcons();
+      startPlayerTimer();
+    }
+
+    function closePlayer() {
+      state.player.isOpen = false;
+      clearInterval(state.player.intervalId);
+      document.getElementById('player-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function startPlayerTimer() {
+      clearInterval(state.player.intervalId);
+      state.player.intervalId = setInterval(() => {
+        if (!state.player.isPlaying) return;
+        state.player.progress += 0.5;
+        if (state.player.progress >= 100) state.player.progress = 0;
+        syncPlayerProgress();
+      }, 500);
+      syncPlayerProgress();
+    }
+
+    function syncPlayerProgress() {
+      const slider = document.getElementById('player-progress');
+      slider.value = state.player.progress;
+      const curSec = Math.floor((state.player.progress / 100) * state.player.totalSeconds);
+      document.getElementById('player-time-current').textContent = formatTime(curSec);
+      document.getElementById('player-time-total').textContent = formatTime(state.player.totalSeconds);
+    }
+
+    function togglePlay() {
+      state.player.isPlaying = !state.player.isPlaying;
+      updatePlayerIcons();
+    }
+
+    function updatePlayerIcons() {
+      const iconClass = state.player.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play ml-1';
+      document.getElementById('player-center-icon').className = iconClass;
+      document.getElementById('player-play-icon').className = state.player.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      const img = document.getElementById('player-backdrop');
+      img.style.transform = state.player.isPlaying ? 'scale(1.04)' : 'scale(1)';
+    }
+
+    function seekPlayer(val) {
+      state.player.progress = Number(val);
+      syncPlayerProgress();
+    }
+
+    function skipPlayer(seconds) {
+      const delta = (seconds / state.player.totalSeconds) * 100;
+      state.player.progress = Math.max(0, Math.min(100, state.player.progress + delta));
+      syncPlayerProgress();
+    }
+
+    function toggleMute() {
+      state.player.muted = !state.player.muted;
+      document.getElementById('player-vol-icon').className = state.player.muted
+        ? 'fa-solid fa-volume-xmark text-ketriky-red'
+        : 'fa-solid fa-volume-high';
+    }
+
+    function setVolume(val) {
+      state.player.volume = Number(val);
+      state.player.muted = val == 0;
+      document.getElementById('player-vol-icon').className = state.player.muted
+        ? 'fa-solid fa-volume-xmark'
+        : 'fa-solid fa-volume-high';
+    }
+
+    function updateAudioLang(lang) {
+      const messages = {
+        VF: '« Bienvenue sur KETRIKY Madagascar — Audio Français actif. »',
+        VOSTFR: '« Tonga soa eto amin’ny KETRIKY — Sous-titres français activés. »',
+        MG: '« Tonga soa eto amin’ny KETRIKY Madagasikara — Feo Malagasy. »'
+      };
+      document.getElementById('player-cc-text').textContent = messages[lang] || messages.VF;
+      showToast('Langue réglée sur ' + lang);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    /* ================================================================
+       COMPTE UTILISATEUR (Inscription / Connexion simple)
+       ================================================================ */
+    function openAccountModal() {
+      renderAccountModal();
+      document.getElementById('account-modal').classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      document.getElementById('account-modal').classList.add('hidden');
+    }
+
+    function renderAccountModal() {
+      const body = document.getElementById('account-modal-body');
+      if (state.user) {
+        body.innerHTML = `
+          <div class="text-center space-y-4">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-ketriky-red to-amber-500 flex items-center justify-center text-2xl font-black text-white mx-auto shadow-lg">
+              ${escapeHtml(state.user.name.charAt(0).toUpperCase())}
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white">${escapeHtml(state.user.name)}</h2>
+              <p class="text-xs text-gray-400">${escapeHtml(state.user.email)}</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-around text-center">
+              <div>
+                <p class="text-xl font-black text-ketriky-gold">${state.favorites.length}</p>
+                <p class="text-[11px] text-gray-400">Dans Ma Liste</p>
+              </div>
+              <div class="w-px h-8 bg-white/10"></div>
+              <div>
+                <p class="text-xl font-black text-emerald-400">HD</p>
+                <p class="text-[11px] text-gray-400">Accès KETRIKY</p>
+              </div>
+            </div>
+            <button onclick="logoutUser()" class="w-full bg-white/10 hover:bg-ketriky-red text-white font-semibold text-sm py-3 rounded-xl transition-colors">
+              Se déconnecter
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="space-y-5">
+          <div>
+            <h2 class="font-display font-black text-2xl text-white">Compte <span class="text-ketriky-red">KETRIKY</span></h2>
+            <p class="text-xs text-gray-400 mt-1">Créez un profil simple pour enregistrer vos favoris et votre liste.</p>
+          </div>
+          <form onsubmit="submitAccount(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">Nom / Pseudo</label>
+              <input id="auth-name" type="text" required placeholder="Ex: Rakoto" class="w-full bg-black/50 border border-white/15 focus:border-ketriky-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1">Adresse e-mail</label>
+              <input id="auth-email" type="email" required placeholder="nom@exemple.mg" class="w-full bg-black/50 border border-white/15 focus:border-ketriky-gold rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+            </div>
+            <button type="submit" class="w-full bg-ketriky-red hover:bg-ketriky-redHover text-white font-bold text-sm py-3 rounded-xl shadow-[0_6px_20px_rgba(229,9,20,0.4)] transition-all">
+              Continuer sur KETRIKY
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function submitAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('auth-name').value.trim();
+      const email = document.getElementById('auth-email').value.trim();
+      if (!name || !email) return;
+
+      state.user = { name, email };
+      document.getElementById('account-label').textContent = name;
+      document.getElementById('account-avatar').textContent = name.charAt(0).toUpperCase();
+      closeAccountModal();
+      showToast(`Bienvenue sur KETRIKY, ${name} !`);
+      renderMain();
+    }
+
+    function logoutUser() {
+      state.user = null;
+      document.getElementById('account-label').textContent = 'Connexion';
+      document.getElementById('account-avatar').innerHTML = '<i class="fa-solid fa-user"></i>';
+      closeAccountModal();
+      showToast('Vous êtes déconnecté.');
+      renderMain();
+    }
+
+    /* ================================================================
+       UTILITAIRES
+       ================================================================ */
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'animate-toast bg-ketriky-surface/95 backdrop-blur-md border border-ketriky-gold/40 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5';
+      toast.innerHTML = `<i class="fa-solid fa-circle-check text-ketriky-gold"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // Header scroll effect
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 40) nav.classList.add('nav-scrolled');
+      else nav.classList.remove('nav-scrolled');
     });
 
-    // --- Web Audio API & VU Meter Simulation ---
-    function initWebAudio() {
-      if (audioContext) return;
-      try {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        analyser = audioContext.createAnalyser();
-        analyser.fftSize = 32;
-        
-        const source = audioContext.createMediaElementSource(audio);
-        source.connect(analyser);
-        analyser.connect(audioContext.destination);
-        
-        dataArray = new Uint8Array(analyser.frequencyBinCount);
-      } catch (e) {
-        console.warn('Web Audio API non initialisée:', e);
+    // Close modals with Escape key
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('player-modal').classList.contains('hidden')) closePlayer();
+        else if (!document.getElementById('details-modal').classList.contains('hidden')) closeDetailsModal();
+        else if (!document.getElementById('account-modal').classList.contains('hidden')) closeAccountModal();
       }
-      updateVUMeter();
-    }
+    });
 
-    function getYoutubeVisualIntensity() {
-      const time = performance.now() / 1000;
-      const basePulse = (Math.sin(time * (1.8 + currentStreamIndex * 0.7)) + 1) / 2;
-      const harmonicPulse = (Math.sin(time * (5.4 + currentStreamIndex * 1.3) + currentStreamIndex) + 1) / 2;
-      const rhythmPulse = (Math.sin(time * (9 + currentStreamIndex * 2.4) + currentStreamIndex * 1.8) + 1) / 2;
-      const volumeBias = 0.35 + volumeLevel * 0.75;
-
-      return Math.min(1, (basePulse * 0.45 + harmonicPulse * 0.35 + rhythmPulse * 0.20) * volumeBias);
-    }
-
-    function updateVUMeter() {
-      requestAnimationFrame(updateVUMeter);
-      if (!isPoweredOn || isMuted) {
-        vuNeedle.style.transform = 'rotate(-45deg)';
-        return;
-      }
-
-      const stream = getCurrentStream();
-      let intensity = 0;
-
-      if (stream && stream.type === 'audio' && analyser) {
-        analyser.getByteFrequencyData(dataArray);
-        let sum = 0;
-        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-        intensity = sum / (dataArray.length * 255);
-      } else if (stream && stream.type === 'youtube') {
-        intensity = getYoutubeVisualIntensity();
-      } else {
-        intensity = 0.35 + Math.random() * 0.45;
-      }
-
-      const angle = -45 + intensity * 90;
-      vuNeedle.style.transform = `rotate(${angle}deg)`;
-    }
-
-    function playStaticNoise() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const bufferSize = ctx.sampleRate * 0.25;
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const output = buffer.getChannelData(0);
-
-        for (let i = 0; i < bufferSize; i++) {
-          output[i] = Math.random() * 2 - 1;
-        }
-
-        const whiteNoise = ctx.createBufferSource();
-        whiteNoise.buffer = buffer;
-
-        const gainNode = ctx.createGain();
-        gainNode.gain.setValueAtTime(0.08, ctx.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
-
-        whiteNoise.connect(gainNode);
-        gainNode.connect(ctx.destination);
-        whiteNoise.start();
-      } catch (e) {}
-    }
-
-    function safeAudioPlay() {
-      if (!audio || !audio.src) return;
-      audio.volume = volumeLevel;
-      audio.play().catch(() => {
-        if (isPoweredOn) {
-          setTimeout(() => audio.play().catch(() => {}), 180);
-        }
-      });
-    }
-
-    // --- Power & Tuning Control ---
-    function togglePower() {
-      if (!liveStreams.length) return;
-
-      if (!isPoweredOn) {
-        isMuted = false;
-        volumeLevel = 1;
-        applyPowerState(true);
-        syncMuteState();
-        updateKnobRotation();
-        return;
-      }
-
-      if (!isMuted) {
-        isMuted = true;
-        syncMuteState();
-        if (ytPlayer && typeof ytPlayer.mute === 'function') {
-          try { ytPlayer.mute(); } catch (e) {}
-        }
-        if (audio && audio.paused === false) {
-          audio.volume = 0;
-        }
-        return;
-      }
-
-      isMuted = false;
-      volumeLevel = 1;
-      if (ytPlayer && typeof ytPlayer.unMute === 'function') {
-        try { ytPlayer.unMute(); } catch (e) {}
-      }
-      syncMuteState();
-      updateKnobRotation();
-    }
-
-    function playCurrentStream() {
-      const stream = getCurrentStream();
-      if (!stream) return;
-
-      freqDisplay.textContent = stream.freq;
-
-      const parsedFreq = Number.parseFloat(stream.freq);
-      if (!Number.isNaN(parsedFreq)) {
-        const needlePos = ((parsedFreq - 88) / (108 - 88)) * 100;
-        freqNeedle.style.left = `${Math.min(Math.max(needlePos, 5), 95)}%`;
-      }
-
-      if (stream.type === 'youtube' && stream.youtubeId) {
-        audio.pause();
-        if (ytPlayer && isYouTubeReady) {
-          ytPlayer.setVolume(volumeLevel * 100);
-          ytPlayer.loadVideoById(stream.youtubeId);
-        }
-      } else {
-        stopYouTubePlayback();
-        audio.src = stream.url;
-        audio.load();
-        safeAudioPlay();
-      }
-    }
-
-    function forcePlayStream(index) {
-      if (!Number.isInteger(index) || index < 0 || index >= liveStreams.length) return;
-
-      currentStreamIndex = index;
-      if (!isPoweredOn) {
-        togglePower();
-      } else {
-        playStaticNoise();
-        playCurrentStream();
-      }
-    }
-
-    // --- Volume Knob Handling ---
-    let isDraggingKnob = false;
-    let startY = 0;
-
-    function updateKnobRotation() {
-      const rotationAngle = -135 + (volumeLevel * 270);
-      volumeKnob.style.transform = `rotate(${rotationAngle}deg)`;
-      volumePercentage.textContent = `${Math.round(volumeLevel * 100)}%`;
-      syncMuteState();
-    }
-
-    // --- ADMIN CONTROLS, AUTH & SCHEDULER LOGIC ---
-    function renderTracksList() {
-      tracksTable.innerHTML = '';
-      if (!liveStreams.length) {
-        tracksTable.innerHTML = '<div class="text-slate-500 text-center py-4">Aucune piste dans la bibliothèque</div>';
-        return;
-      }
-
-      liveStreams.forEach((track, idx) => {
-        const item = document.createElement('div');
-        item.className = "flex items-center justify-between p-3 rounded-lg bg-slate-950/60 border border-white/5 hover:border-cyber-accent/30 transition";
-        item.innerHTML = `
-          <div class="flex items-center space-x-3">
-            <button data-action="play" data-index="${idx}" class="p-2 rounded-full bg-cyber-accent/10 hover:bg-cyber-accent text-cyber-accent hover:text-slate-950 transition">
-              <i data-lucide="play" class="w-4 h-4"></i>
-            </button>
-            <div>
-              <div class="font-bold text-white flex items-center space-x-2">
-                <span>${track.title}</span>
-                ${track.type === 'youtube' ? '<span class="text-[9px] bg-red-600/80 text-white px-1.5 py-0.5 rounded font-mono">YOUTUBE</span>' : ''}
-                ${track.local ? '<span class="text-[9px] bg-emerald-600/80 text-white px-1.5 py-0.5 rounded font-mono">LOCAL</span>' : ''}
-              </div>
-              <div class="text-xs text-slate-400">${track.artist} &bull; <span class="text-cyber-accent">${track.freq} MHz</span></div>
-            </div>
-          </div>
-          <div class="flex items-center space-x-3">
-            <span class="px-2 py-1 rounded bg-slate-800 text-cyber-amber font-mono text-xs">${track.timeSlot}</span>
-            <button data-action="delete" data-id="${track.id}" class="text-slate-500 hover:text-cyber-red transition p-1">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `;
-
-        const playBtn = item.querySelector('[data-action="play"]');
-        const deleteBtn = item.querySelector('[data-action="delete"]');
-
-        playBtn.addEventListener('click', () => forcePlayStream(idx));
-        deleteBtn.addEventListener('click', () => deleteTrack(track.id));
-
-        tracksTable.appendChild(item);
-      });
-
-      lucide.createIcons();
-    }
-
-    function renderScheduleGrid() {
-      const slots = ["08:00", "12:00", "16:00", "20:00"];
-      scheduleGrid.innerHTML = '';
-
-      slots.forEach(slot => {
-        const track = liveStreams.find(t => t.timeSlot === slot);
-        const card = document.createElement('div');
-        card.className = "p-3 rounded-lg bg-slate-900 border border-slate-800 flex justify-between items-center";
-        card.innerHTML = `
-          <div>
-            <span class="font-mono text-cyber-accent font-bold">${slot}</span>
-            <div class="font-bold text-white text-xs mt-1 flex items-center space-x-1.5">
-              <span>${track ? track.title : 'Aucune piste assignée'}</span>
-              ${track && track.type === 'youtube' ? '<span class="text-[9px] bg-red-600 text-white px-1 rounded font-mono">YT</span>' : ''}
-              ${track && track.local ? '<span class="text-[9px] bg-emerald-600 text-white px-1 rounded font-mono">LOCAL</span>' : ''}
-            </div>
-            <div class="text-[10px] text-slate-400">${track ? track.artist : 'Diffusion continue aléatoire'}</div>
-          </div>
-          <span class="w-2 h-2 rounded-full ${track ? 'bg-emerald-400' : 'bg-slate-700'}"></span>
-        `;
-        scheduleGrid.appendChild(card);
-      });
-    }
-
-    function deleteTrack(id) {
-      const indexBeforeDelete = liveStreams.findIndex(t => t.id === id);
-      if (indexBeforeDelete === -1) return;
-
-      liveStreams = liveStreams.filter(t => t.id !== id);
-
-      if (liveStreams.length === 0) {
-        currentStreamIndex = 0;
-      } else if (currentStreamIndex >= liveStreams.length) {
-        currentStreamIndex = liveStreams.length - 1;
-      } else if (indexBeforeDelete <= currentStreamIndex) {
-        currentStreamIndex = Math.max(0, currentStreamIndex - 1);
-      }
-
-      if (isPoweredOn && liveStreams.length) {
-        playCurrentStream();
-      }
-
-      renderTracksList();
-      renderScheduleGrid();
-    }
-
-    function setupEventListeners() {
-      masterPowerBtn.addEventListener('click', togglePower);
-
-      audio.addEventListener('ended', () => {
-        if (!isPoweredOn || !liveStreams.length) return;
-        currentStreamIndex = (currentStreamIndex + 1) % liveStreams.length;
-        playCurrentStream();
-      });
-
-      audio.addEventListener('error', () => {
-        if (!isPoweredOn || !liveStreams.length) return;
-        currentStreamIndex = (currentStreamIndex + 1) % liveStreams.length;
-        playCurrentStream();
-      });
-
-      const startDrag = (e) => {
-        isDraggingKnob = true;
-        startY = e.touches ? e.touches[0].clientY : e.clientY;
-      };
-
-      const doDrag = (e) => {
-        if (!isDraggingKnob) return;
-        const currentY = e.touches ? e.touches[0].clientY : e.clientY;
-        const deltaY = startY - currentY;
-        startY = currentY;
-
-        volumeLevel = Math.min(Math.max(volumeLevel + deltaY * 0.008, 0), 1);
-        updateKnobRotation();
-      };
-
-      const stopDrag = () => {
-        isDraggingKnob = false;
-      };
-
-      volumeKnob.addEventListener('mousedown', startDrag);
-      window.addEventListener('mousemove', doDrag);
-      window.addEventListener('mouseup', stopDrag);
-
-      volumeKnob.addEventListener('touchstart', startDrag);
-      window.addEventListener('touchmove', doDrag);
-      window.addEventListener('touchend', stopDrag);
-
-      openAdminBtn.addEventListener('click', () => {
-        if (isAdminUnlocked) {
-          adminModal.classList.remove('hidden');
-        } else {
-          authPassword.value = '';
-          authError.classList.add('hidden');
-          authModal.classList.remove('hidden');
-          authPassword.focus();
-        }
-      });
-
-      closeAuthBtn.addEventListener('click', () => authModal.classList.add('hidden'));
-
-      authForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (authPassword.value === DEFAULT_PASSWORD) {
-          isAdminUnlocked = true;
-          authModal.classList.add('hidden');
-          adminModal.classList.remove('hidden');
-        } else {
-          authError.classList.remove('hidden');
-          authPassword.value = '';
-          authPassword.focus();
-        }
-      });
-
-      closeAdminBtn.addEventListener('click', () => adminModal.classList.add('hidden'));
-
-      tabLibrary.addEventListener('click', () => {
-        tabLibrary.className = "py-3 px-4 border-b-2 border-cyber-accent text-cyber-accent font-bold flex items-center space-x-2";
-        tabSchedule.className = "py-3 px-4 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center space-x-2";
-        sectionLibrary.classList.remove('hidden');
-        sectionSchedule.classList.add('hidden');
-      });
-
-      tabSchedule.addEventListener('click', () => {
-        tabSchedule.className = "py-3 px-4 border-b-2 border-cyber-accent text-cyber-accent font-bold flex items-center space-x-2";
-        tabLibrary.className = "py-3 px-4 border-b-2 border-transparent text-slate-400 hover:text-white flex items-center space-x-2";
-        sectionSchedule.classList.remove('hidden');
-        sectionLibrary.classList.add('hidden');
-      });
-
-      addTrackForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-
-        const title = document.getElementById('input-title').value.trim();
-        const artist = document.getElementById('input-artist').value.trim();
-        const urlInput = document.getElementById('input-url').value.trim();
-        const selectedLocalFile = inputLocalFile.files && inputLocalFile.files[0];
-
-        if (!title || !artist) return;
-
-        let finalUrl = urlInput;
-        let finalType = 'audio';
-        let youtubeId = null;
-        let localLabel = '';
-
-        if (selectedLocalFile) {
-          finalUrl = URL.createObjectURL(selectedLocalFile);
-          finalType = 'audio';
-          localLabel = 'LOCAL';
-        } else if (urlInput) {
-          youtubeId = extractYouTubeId(urlInput);
-          finalType = youtubeId ? 'youtube' : 'audio';
-          finalUrl = urlInput;
-        } else {
-          return;
-        }
-
-        const newTrack = {
-          id: Date.now(),
-          title,
-          artist: artist || 'Fichier local',
-          url: finalUrl,
-          type: finalType,
-          youtubeId,
-          timeSlot: document.getElementById('input-slot').value,
-          freq: document.getElementById('input-freq').value || '107.9',
-          local: !!selectedLocalFile,
-          localLabel
-        };
-
-        liveStreams.push(newTrack);
-        renderTracksList();
-        renderScheduleGrid();
-        addTrackForm.reset();
-      });
-
-      btnJingle.addEventListener('click', () => {
-        playStaticNoise();
-        alert("📢 [RÉGIE LIVE] Jingle Antenne RegaRega diffusé en priorité !");
-      });
-    }
+    // Init
+    updateNavActiveState();
+    renderMain();
   </script>
 </body>
 </html>
