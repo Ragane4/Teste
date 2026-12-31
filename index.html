@@ -103,6 +103,9 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
     }
     .pill-btn.active { background: var(--vanilla); color: #16120e; }
     .pill-btn.green {
@@ -371,6 +374,7 @@
     </div>
     <div class="nav-right">
       <input type="text" class="search-input" id="searchInput" placeholder="Rechercher..." oninput="handleSearch()" />
+      <a href="./films-complets.html" class="pill-btn green">Page Films complets</a>
       <button class="pill-btn green" onclick="openFullMovieModal()">Films complets</button>
       <button class="pill-btn" onclick="openTmdbModal()">TMDB</button>
       <button class="pill-btn" id="ecoBtn" onclick="toggleEco()">Éco Data</button>
@@ -429,7 +433,7 @@
     </div>
   </div>
 
-  <!-- NOUVEAU PARAMÉTRAGE : FILMS COMPLETS (YOUTUBE / MP4) -->
+  <!-- PARAMÉTRAGE : FILMS COMPLETS (YOUTUBE / MP4) -->
   <div class="modal-backdrop" id="fullMovieModal" onclick="if(event.target===this) closeModal('fullMovieModal')">
     <div class="modal" style="max-width: 600px;">
       <button class="modal-close" onclick="closeModal('fullMovieModal')">✕</button>
@@ -488,7 +492,17 @@
       apiKey: "0441b23f6aa693d43161c606ebd4b29a",
       readToken: "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIwNDQxYjIzZjZhYTY5M2Q0MzE2MWM2MDZlYmQ0YjI5YSIsIm5iZiI6MTc5ODYzODIxOS40MzYsInN1YiI6IjZiMzUwYThiNDliN2E1NTAxNDZhODlmZSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.x6K_bGVN9ypkg7xUDLxBubgrPDaQCglG42gRv84u2kM",
       baseUrl: "https://api.themoviedb.org/3",
-      imgBase: "https://image.tmdb.org/t/p"
+      configCacheKey: "ketriky_tmdb_config_v1",
+      configTtlMs: 24 * 60 * 60 * 1000,
+      defaultImages: {
+        base_url: "http://image.tmdb.org/t/p/",
+        secure_base_url: "https://image.tmdb.org/t/p/",
+        backdrop_sizes: ["w300", "w780", "w1280", "original"],
+        logo_sizes: ["w45", "w92", "w154", "w185", "w300", "w500", "original"],
+        poster_sizes: ["w92", "w154", "w185", "w342", "w500", "w780", "original"],
+        profile_sizes: ["w45", "w185", "h632", "original"],
+        still_sizes: ["w92", "w185", "w300", "original"]
+      }
     };
 
     const GENRE_MAP = {
@@ -502,6 +516,7 @@
       {
         id: "local-1", tmdbId: null, mediaType: "movie", type: "film",
         title: "Les Secrets de la Vanille — SAVA", genre: "Documentaire", year: "2026", rating: "9.2",
+        backdropPath: "", posterPath: "",
         img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
         poster: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&q=80",
         desc: "Immersion au cœur de la région SAVA, entre plantations de vanille, savoir-faire local et côtes sauvages de Madagascar."
@@ -515,8 +530,11 @@
       user: localStorage.getItem("ketriky_user") || "",
       favs: JSON.parse(localStorage.getItem("ketriky_favs") || "[]"),
       customCatalog: JSON.parse(localStorage.getItem("ketriky_custom") || "[]"),
-      // Stockage séparé : { [itemId]: "https://youtube.com/... ou https://...mp4" }
       fullMovies: JSON.parse(localStorage.getItem("ketriky_full_movies") || "{}"),
+      tmdbConfig: {
+        images: { ...TMDB_CONFIG.defaultImages },
+        change_keys: []
+      },
       tmdbCatalog: [],
       searchResults: null,
       heroId: null
@@ -527,6 +545,52 @@
         Authorization: `Bearer ${TMDB_CONFIG.readToken}`,
         Accept: "application/json"
       };
+    }
+
+    function pickTmdbSize(sizes, preferred, fallback) {
+      if (!Array.isArray(sizes) || !sizes.length) return fallback;
+      if (sizes.includes(preferred)) return preferred;
+      return sizes[Math.min(sizes.length - 1, Math.max(0, sizes.indexOf(fallback) !== -1 ? sizes.indexOf(fallback) : 0))];
+    }
+
+    function buildTmdbImageUrl(path, kind = "poster") {
+      if (!path) return "";
+      const imgs = state.tmdbConfig?.images || TMDB_CONFIG.defaultImages;
+      const base = imgs.secure_base_url || TMDB_CONFIG.defaultImages.secure_base_url;
+      const size = kind === "backdrop"
+        ? pickTmdbSize(imgs.backdrop_sizes, state.eco ? "w780" : "w1280", "w780")
+        : pickTmdbSize(imgs.poster_sizes, state.eco ? "w342" : "w500", "w342");
+      return `${base}${size}${path}`;
+    }
+
+    async function loadTmdbConfiguration() {
+      try {
+        const cachedRaw = localStorage.getItem(TMDB_CONFIG.configCacheKey);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached?.timestamp && Date.now() - cached.timestamp < TMDB_CONFIG.configTtlMs && cached.data?.images) {
+            state.tmdbConfig = cached.data;
+            return state.tmdbConfig;
+          }
+        }
+      } catch {}
+
+      try {
+        const res = await fetch(`${TMDB_CONFIG.baseUrl}/configuration`, { headers: tmdbHeaders() });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        state.tmdbConfig = {
+          images: { ...TMDB_CONFIG.defaultImages, ...(data.images || {}) },
+          change_keys: data.change_keys || []
+        };
+        localStorage.setItem(TMDB_CONFIG.configCacheKey, JSON.stringify({
+          timestamp: Date.now(),
+          data: state.tmdbConfig
+        }));
+      } catch {
+        state.tmdbConfig = { images: { ...TMDB_CONFIG.defaultImages }, change_keys: [] };
+      }
+      return state.tmdbConfig;
     }
 
     function extractYoutubeId(url) {
@@ -540,8 +604,10 @@
       const genreId = (raw.genre_ids || [])[0];
       const title = raw.title || raw.name || "Sans titre";
       const dateStr = raw.release_date || raw.first_air_date || "2026";
-      const backdrop = raw.backdrop_path ? `${TMDB_CONFIG.imgBase}/w1280${raw.backdrop_path}` : "";
-      const poster = raw.poster_path ? `${TMDB_CONFIG.imgBase}/w500${raw.poster_path}` : backdrop;
+      const backdropPath = raw.backdrop_path || "";
+      const posterPath = raw.poster_path || "";
+      const backdrop = buildTmdbImageUrl(backdropPath, "backdrop");
+      const poster = buildTmdbImageUrl(posterPath, "poster") || backdrop;
 
       return {
         id: `${mediaType}-${raw.id}`,
@@ -552,14 +618,26 @@
         genre: GENRE_MAP[genreId] || (mediaType === "tv" ? "Drama" : "Aventure"),
         year: dateStr.slice(0, 4),
         rating: Number(raw.vote_average || 0).toFixed(1),
+        backdropPath,
+        posterPath,
         img: backdrop || poster || FALLBACK_CATALOG[0].img,
         poster: poster || backdrop || FALLBACK_CATALOG[0].poster,
         desc: raw.overview || "Synopsis disponible sur TMDB."
       };
     }
 
+    function refreshCatalogImageUrls() {
+      state.tmdbCatalog = state.tmdbCatalog.map(item => {
+        if (!item.tmdbId) return item;
+        const backdrop = buildTmdbImageUrl(item.backdropPath, "backdrop");
+        const poster = buildTmdbImageUrl(item.posterPath, "poster") || backdrop;
+        return { ...item, img: backdrop || poster || item.img, poster: poster || backdrop || item.poster };
+      });
+    }
+
     async function loadTmdbHome() {
       const statusEl = document.getElementById("statusBar");
+      await loadTmdbConfiguration();
       try {
         const [trendingRes, moviesRes, tvRes] = await Promise.all([
           fetch(`${TMDB_CONFIG.baseUrl}/trending/all/week?language=fr-FR`, { headers: tmdbHeaders() }),
@@ -580,7 +658,7 @@
 
         state.tmdbCatalog = Array.from(map.values());
         state.heroId = getAllCatalog()[0]?.id || null;
-        statusEl.textContent = `🌿 TMDB connecté • ${state.tmdbCatalog.length} titres • ${Object.keys(state.fullMovies).length} film(s) complet(s) configuré(s)`;
+        statusEl.textContent = `🌿 TMDB config active • ${state.tmdbCatalog.length} titres • ${Object.keys(state.fullMovies).length} film(s) complet(s)`;
       } catch {
         state.tmdbCatalog = FALLBACK_CATALOG;
         state.heroId = FALLBACK_CATALOG[0].id;
@@ -605,7 +683,8 @@
       const item = all.find(x => x.id === state.heroId) || all[0];
       if (!item) return;
       const hasFull = Boolean(state.fullMovies[item.id]);
-      document.getElementById("hero").style.backgroundImage = `url('${item.img}')`;
+      const heroImg = item.backdropPath ? buildTmdbImageUrl(item.backdropPath, "backdrop") : item.img;
+      document.getElementById("hero").style.backgroundImage = `url('${heroImg}')`;
       document.getElementById("heroBadge").textContent = hasFull
         ? `🌿 RÉGION SAVA • FILM COMPLET DISPO • ★ ${item.rating}`
         : `🌿 RÉGION SAVA • ${item.genre} • ★ ${item.rating}`;
@@ -631,6 +710,9 @@
       const btn = document.getElementById("ecoBtn");
       btn.classList.toggle("active", state.eco);
       btn.textContent = state.eco ? "Éco 480p ON" : "Éco Data";
+      refreshCatalogImageUrls();
+      renderHero();
+      render();
     }
 
     function toggleFav(id) {
@@ -676,10 +758,12 @@
 
     function createCardsHTML(items) {
       if (!items.length) return `<p style="color:var(--muted);">Aucun titre trouvé.</p>`;
-      return `<div class="card-grid">` + items.map(item => `
+      return `<div class="card-grid">` + items.map(item => {
+        const posterUrl = item.posterPath ? buildTmdbImageUrl(item.posterPath, "poster") : (item.poster || item.img);
+        return `
         <div class="card" onclick="openDetail('${item.id}')">
           ${state.fullMovies[item.id] ? `<span class="card-badge">FILM COMPLET</span>` : ""}
-          <img class="card-img" src="${item.poster || item.img}" alt="${item.title}" loading="lazy" />
+          <img class="card-img" src="${posterUrl}" alt="${item.title}" loading="lazy" />
           <div class="card-body">
             <div class="card-title">${item.title}</div>
             <div class="card-meta">
@@ -688,7 +772,8 @@
             </div>
           </div>
         </div>
-      `).join("") + `</div>`;
+      `;
+      }).join("") + `</div>`;
     }
 
     function render() {
@@ -733,7 +818,7 @@
     function openDetail(id) {
       const item = getAllCatalog().find(x => x.id === id) || (state.searchResults || []).find(x => x.id === id);
       if (!item) return;
-      document.getElementById("mImg").src = item.img;
+      document.getElementById("mImg").src = item.backdropPath ? buildTmdbImageUrl(item.backdropPath, "backdrop") : item.img;
       document.getElementById("mTitle").textContent = item.title;
       document.getElementById("mMeta").textContent = `${item.type.toUpperCase()} • ${item.genre} • ${item.year} • ★ ${item.rating}`;
       document.getElementById("mDesc").textContent = item.desc;
@@ -747,7 +832,6 @@
       document.getElementById("detailModal").classList.add("open");
     }
 
-    // LECTEUR 1 : FILM COMPLET (YOUTUBE OU MP4 DIRECT)
     function openFullPlayer(item) {
       const url = state.fullMovies[item.id];
       const container = document.getElementById("playerContainer");
@@ -777,7 +861,6 @@
       `;
     }
 
-    // LECTEUR 2 : BANDE-ANNONCE TMDB
     async function openTrailerPlayer(item) {
       const container = document.getElementById("playerContainer");
       container.innerHTML = `<h3 style="margin-bottom:10px;">${item.title}</h3><p style="color:var(--vanilla);">Recherche de la bande-annonce TMDB...</p>`;
@@ -814,7 +897,6 @@
       closeModal("playerModal");
     }
 
-    // PARAMÉTRAGE FILMS COMPLETS
     function openFullMovieModal(preselectId = null) {
       const sel = document.getElementById("fullMovieSelect");
       const all = getAllCatalog();
