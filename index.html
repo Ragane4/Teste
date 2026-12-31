@@ -3,28 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KETRIKY — Streaming Madagascar</title>
+  <title>KETRIKY — Streaming Madagascar (SAVA Edition)</title>
   <style>
     :root {
-      --bg: #09090c;
-      --surface: #13131a;
-      --text: #f5f5f7;
-      --muted: #a1a1aa;
-      --red: #e50914;
-      --gold: #d4af37;
-      --border: rgba(255, 255, 255, 0.08);
-      --radius: 12px;
+      --bg: #0b0907;
+      --surface: #16120e;
+      --surface-2: #1f1913;
+      --text: #fbf6ee;
+      --muted: #b8a894;
+      --vanilla: #e6b85c;
+      --vanilla-dark: #b98026;
+      --sava-green: #1f5c43;
+      --red: #d62828;
+      --border: rgba(230, 184, 92, 0.16);
+      --radius: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(31, 92, 67, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(230, 184, 92, 0.14), transparent 34%),
+        var(--bg);
       color: var(--text);
       line-height: 1.5;
       overflow-x: hidden;
     }
 
+    /* HEADER */
     header {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -33,31 +40,33 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 4%;
-      background: linear-gradient(to bottom, rgba(9,9,12,0.96), rgba(9,9,12,0.7), transparent);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(255,255,255,0.04);
+      padding: 13px 4%;
+      background: linear-gradient(to bottom, rgba(11,9,7,0.96), rgba(11,9,7,0.72), transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(230,184,92,0.08);
     }
 
-    .nav-left { display: flex; align-items: center; gap: 24px; }
+    .nav-left { display: flex; align-items: center; gap: 22px; }
     .logo {
       font-size: 1.45rem;
       font-weight: 900;
       letter-spacing: 2px;
-      color: var(--red);
+      color: var(--vanilla);
       text-decoration: none;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       white-space: nowrap;
     }
     .logo span {
-      font-size: 0.65rem;
-      background: var(--gold);
-      color: #000;
-      padding: 2px 6px;
-      border-radius: 4px;
+      font-size: 0.62rem;
+      background: linear-gradient(135deg, var(--sava-green), #2f8562);
+      color: #fff;
+      padding: 3px 7px;
+      border-radius: 5px;
       font-weight: 800;
+      letter-spacing: 0.8px;
+      border: 1px solid rgba(230,184,92,0.45);
     }
 
     nav { display: flex; gap: 16px; }
@@ -69,33 +78,38 @@
       font-weight: 500;
       cursor: pointer;
     }
-    nav button:hover, nav button.active { color: var(--text); font-weight: 700; }
+    nav button:hover, nav button.active { color: var(--vanilla); font-weight: 700; }
 
     .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .search-input {
-      background: rgba(255,255,255,0.08);
+      background: rgba(255,248,235,0.07);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 7px 14px;
       border-radius: 20px;
-      font-size: 0.85rem;
-      width: 170px;
+      font-size: 0.84rem;
+      width: 160px;
       outline: none;
     }
-    .search-input:focus { border-color: var(--gold); width: 210px; }
+    .search-input:focus { border-color: var(--vanilla); width: 200px; }
 
     .pill-btn {
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      color: var(--gold);
+      background: rgba(230, 184, 92, 0.12);
+      border: 1px solid rgba(230, 184, 92, 0.38);
+      color: var(--vanilla);
       padding: 6px 11px;
       border-radius: 20px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
-    .pill-btn.active { background: var(--gold); color: #000; }
+    .pill-btn.active { background: var(--vanilla); color: #16120e; }
+    .pill-btn.green {
+      background: rgba(31, 92, 67, 0.28);
+      border-color: rgba(47, 133, 98, 0.7);
+      color: #c8f5df;
+    }
 
     .account-btn {
       background: var(--red);
@@ -103,65 +117,95 @@
       border: none;
       padding: 7px 13px;
       border-radius: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
+    /* HERO SAVA */
     .hero {
       position: relative;
-      height: 72vh;
-      min-height: 450px;
+      height: 74vh;
+      min-height: 460px;
       display: flex;
       align-items: flex-end;
-      padding: 0 4% 60px;
+      padding: 0 4% 62px;
       background-size: cover;
       background-position: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .hero::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, var(--bg) 6%, rgba(9,9,12,0.55) 55%, rgba(9,9,12,0.3) 100%),
-                  linear-gradient(to right, rgba(9,9,12,0.92) 0%, rgba(9,9,12,0.4) 55%, transparent 100%);
+      background:
+        linear-gradient(to top, var(--bg) 6%, rgba(11,9,7,0.58) 54%, rgba(11,9,7,0.34) 100%),
+        linear-gradient(to right, rgba(11,9,7,0.94) 0%, rgba(11,9,7,0.5) 55%, rgba(31,92,67,0.18) 100%);
     }
-    .hero-content { position: relative; max-width: 620px; z-index: 2; }
+    .hero-content { position: relative; max-width: 640px; z-index: 2; }
     .hero-badge {
-      display: inline-block;
-      background: rgba(212, 175, 55, 0.2);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(31, 92, 67, 0.42);
+      border: 1px solid var(--vanilla);
+      color: var(--vanilla);
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 800;
       margin-bottom: 12px;
+      letter-spacing: 0.5px;
     }
-    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.3rem); font-weight: 900; line-height: 1.08; margin-bottom: 12px; }
-    .hero p { color: #d4d4d8; font-size: 0.98rem; margin-bottom: 20px; }
-    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero h1 { font-size: clamp(2rem, 4.4vw, 3.35rem); font-weight: 900; line-height: 1.06; margin-bottom: 12px; }
+    .hero p { color: #e6dac8; font-size: 0.98rem; margin-bottom: 20px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
     .btn-primary {
-      background: var(--text);
-      color: #000;
+      background: linear-gradient(135deg, var(--vanilla), var(--vanilla-dark));
+      color: #16120e;
       border: none;
-      padding: 10px 22px;
+      padding: 10px 20px;
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-green {
+      background: linear-gradient(135deg, var(--sava-green), #287556);
+      color: #fff;
+      border: 1px solid rgba(230,184,92,0.4);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
       font-weight: 800;
       cursor: pointer;
     }
     .btn-secondary {
-      background: rgba(255,255,255,0.16);
+      background: rgba(255,248,235,0.12);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .sava-banner {
+      margin: 0 4% 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(31,92,67,0.28), rgba(230,184,92,0.1));
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--vanilla);
     }
 
     .genre-bar {
@@ -183,9 +227,9 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .genre-chip.active { background: var(--red); border-color: var(--red); color: #fff; }
+    .genre-chip.active { background: var(--vanilla); border-color: var(--vanilla); color: #16120e; font-weight: 800; }
 
-    main { padding: 0 4% 56px; }
+    main { padding: 0 4% 58px; }
     .section-block { margin-bottom: 34px; }
     .section-title {
       font-size: 1.18rem;
@@ -193,14 +237,15 @@
       margin-bottom: 14px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      color: #fff6e5;
     }
     .section-title::before {
       content: "";
-      width: 4px;
-      height: 18px;
-      background: var(--gold);
-      border-radius: 2px;
+      width: 5px;
+      height: 19px;
+      background: linear-gradient(to bottom, var(--vanilla), var(--sava-green));
+      border-radius: 3px;
     }
 
     .card-grid {
@@ -209,6 +254,7 @@
       gap: 15px;
     }
     .card {
+      position: relative;
       background: var(--surface);
       border-radius: var(--radius);
       overflow: hidden;
@@ -216,27 +262,29 @@
       cursor: pointer;
       transition: transform 0.2s, border-color 0.2s;
     }
-    .card:hover { transform: translateY(-4px); border-color: var(--gold); }
-    .card-img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #1c1c26; }
+    .card:hover { transform: translateY(-4px); border-color: var(--vanilla); }
+    .card-badge {
+      position: absolute;
+      top: 8px; left: 8px;
+      background: rgba(31,92,67,0.92);
+      border: 1px solid var(--vanilla);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .card-img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #211b15; }
     .card-body { padding: 10px 12px; }
     .card-title { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-meta { font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
-    .card-tag { color: var(--gold); font-weight: 700; }
+    .card-tag { color: var(--vanilla); font-weight: 700; }
 
-    .status-bar {
-      margin: 0 4% 16px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      background: rgba(212, 175, 55, 0.08);
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      color: var(--gold);
-      font-size: 0.82rem;
-    }
-
+    /* MODALS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.84);
+      background: rgba(0,0,0,0.85);
       z-index: 200;
       display: none;
       align-items: center;
@@ -258,7 +306,7 @@
     .modal-close {
       position: absolute;
       top: 12px; right: 12px;
-      background: rgba(0,0,0,0.7);
+      background: rgba(0,0,0,0.72);
       color: #fff;
       border: none;
       width: 34px; height: 34px;
@@ -267,18 +315,30 @@
       cursor: pointer;
       z-index: 3;
     }
-    .modal-banner { width: 100%; height: 240px; object-fit: cover; }
+    .modal-banner { width: 100%; height: 230px; object-fit: cover; }
     .modal-content { padding: 22px; }
-    .modal-meta { color: var(--gold); font-size: 0.84rem; font-weight: 700; margin: 6px 0 12px; }
+    .modal-meta { color: var(--vanilla); font-size: 0.84rem; font-weight: 700; margin: 6px 0 12px; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
-    .form-group input {
+    .form-group input, .form-group select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
+    }
+
+    .link-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
     }
 
     footer {
@@ -289,7 +349,7 @@
       border-top: 1px solid var(--border);
     }
 
-    @media (max-width: 780px) {
+    @media (max-width: 820px) {
       nav { display: none; }
       .search-input { width: 120px; }
       .hero { height: 58vh; padding-bottom: 36px; }
@@ -300,9 +360,10 @@
 
   <header>
     <div class="nav-left">
-      <a href="#" class="logo" onclick="setTab('accueil'); return false;">KETRIKY <span>MG</span></a>
+      <a href="#" class="logo" onclick="setTab('accueil'); return false;">KETRIKY <span>SAVA • MG</span></a>
       <nav>
         <button class="active" data-tab="accueil" onclick="setTab('accueil')">Accueil</button>
+        <button data-tab="complets" onclick="setTab('complets')">Films complets</button>
         <button data-tab="series" onclick="setTab('series')">Séries</button>
         <button data-tab="films" onclick="setTab('films')">Films</button>
         <button data-tab="liste" onclick="setTab('liste')">Ma Liste</button>
@@ -310,7 +371,8 @@
     </div>
     <div class="nav-right">
       <input type="text" class="search-input" id="searchInput" placeholder="Rechercher..." oninput="handleSearch()" />
-      <button class="pill-btn" onclick="openTmdbModal()">Catalogue TMDB</button>
+      <button class="pill-btn green" onclick="openFullMovieModal()">Films complets</button>
+      <button class="pill-btn" onclick="openTmdbModal()">TMDB</button>
       <button class="pill-btn" id="ecoBtn" onclick="toggleEco()">Éco Data</button>
       <button class="account-btn" id="accountBtn" onclick="openAccountModal()">Compte</button>
     </div>
@@ -318,22 +380,27 @@
 
   <section class="hero" id="hero">
     <div class="hero-content">
-      <span class="hero-badge" id="heroBadge">TMDB • FR-FR</span>
+      <span class="hero-badge" id="heroBadge">🌿 RÉGION SAVA • VANILLE DE MADAGASCAR</span>
       <h1 id="heroTitle">Chargement...</h1>
       <p id="heroDesc"></p>
       <div class="hero-actions">
-        <button class="btn-primary" onclick="playCurrentHero()">▶ Lecture / Bande-annonce</button>
+        <button class="btn-green" onclick="playHeroFull()">▶ Film complet</button>
+        <button class="btn-primary" onclick="playHeroTrailer()">🎬 Bande-annonce TMDB</button>
         <button class="btn-secondary" id="heroListBtn" onclick="toggleHeroFav()">+ Ma Liste</button>
       </div>
     </div>
   </section>
 
-  <div class="status-bar" id="statusBar">Connexion TMDB en cours...</div>
+  <div class="sava-banner">
+    <span id="statusBar">Connexion TMDB en cours...</span>
+    <span>🌿 Inspiration Vanille • Antalaha / Sambava / Vohémar / Andapa</span>
+  </div>
+
   <div class="genre-bar" id="genreBar"></div>
   <main id="mainContent"></main>
 
   <footer>
-    KETRIKY — Plateforme de streaming pensée pour Madagascar • This product uses the TMDB API but is not endorsed or certified by TMDB.
+    KETRIKY — Plateforme pensée pour Madagascar (Région SAVA • Vanille) • This product uses the TMDB API but is not endorsed or certified by TMDB.
   </footer>
 
   <!-- MODALE DÉTAILS -->
@@ -344,41 +411,58 @@
       <div class="modal-content">
         <h2 id="mTitle"></h2>
         <div class="modal-meta" id="mMeta"></div>
-        <p id="mDesc" style="color:#d4d4d8; margin-bottom:18px;"></p>
+        <p id="mDesc" style="color:#e6dac8; margin-bottom:18px;"></p>
         <div class="hero-actions">
-          <button class="btn-primary" id="mPlayBtn">▶ Voir la bande-annonce</button>
+          <button class="btn-green" id="mFullBtn">▶ Regarder le film complet</button>
+          <button class="btn-primary" id="mTrailerBtn">🎬 Bande-annonce TMDB</button>
           <button class="btn-secondary" id="mFavBtn">+ Ma Liste</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODALE LECTEUR / BANDE-ANNONCE -->
+  <!-- MODALE LECTEUR -->
   <div class="modal-backdrop" id="playerModal" onclick="if(event.target===this) closePlayer()">
-    <div class="modal" style="max-width: 820px; background:#000;">
+    <div class="modal" style="max-width: 860px; background:#000;">
       <button class="modal-close" onclick="closePlayer()">✕</button>
       <div id="playerContainer" style="padding:20px; text-align:center;"></div>
     </div>
   </div>
 
-  <!-- MODALE RECHERCHE & IMPORT TMDB -->
+  <!-- NOUVEAU PARAMÉTRAGE : FILMS COMPLETS (YOUTUBE / MP4) -->
+  <div class="modal-backdrop" id="fullMovieModal" onclick="if(event.target===this) closeModal('fullMovieModal')">
+    <div class="modal" style="max-width: 600px;">
+      <button class="modal-close" onclick="closeModal('fullMovieModal')">✕</button>
+      <div class="modal-content">
+        <h2>Paramétrage des films complets</h2>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Séparé des bandes-annonces TMDB : associe ici un lien <strong>YouTube</strong> (pour tes tests) ou un lien <strong>.mp4</strong> (Cloudflare R2) à n'importe quel film.
+        </p>
+        <div class="form-group">
+          <label>Choisir un titre du catalogue</label>
+          <select id="fullMovieSelect"></select>
+        </div>
+        <div class="form-group">
+          <label>Lien du film complet (YouTube ou .mp4)</label>
+          <input type="text" id="fullMovieUrlInput" placeholder="https://www.youtube.com/watch?v=... ou https://pub-xxx.r2.dev/film.mp4" />
+        </div>
+        <button class="btn-green" style="width:100%;" onclick="saveFullMovieLink()">Enregistrer le lien du film complet</button>
+        <div id="fullMovieList" style="margin-top:16px; display:grid; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE IMPORT TMDB -->
   <div class="modal-backdrop" id="tmdbModal" onclick="if(event.target===this) closeModal('tmdbModal')">
     <div class="modal" style="max-width: 560px;">
       <button class="modal-close" onclick="closeModal('tmdbModal')">✕</button>
       <div class="modal-content">
         <h2>Rechercher & importer depuis TMDB</h2>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-          Ajoute un film ou une série TMDB à ta liste locale KETRIKY.
-        </p>
         <div class="form-group">
           <label>Titre (Film ou Série)</label>
           <input type="text" id="tmdbSearchInput" placeholder="ex: Avatar, One Piece, Dune..." />
         </div>
-        <div class="form-group">
-          <label>Lien vidéo optionnel (.mp4 / .m3u8)</label>
-          <input type="text" id="tmdbVideoUrl" placeholder="https://..." />
-        </div>
-        <button class="btn-primary" style="width:100%;" onclick="searchTmdbModal()">Rechercher</button>
+        <button class="btn-primary" style="width:100%;" onclick="searchTmdbModal()">Rechercher sur TMDB</button>
         <div id="tmdbModalResults" style="margin-top:14px; display:grid; gap:10px;"></div>
       </div>
     </div>
@@ -417,11 +501,10 @@
     const FALLBACK_CATALOG = [
       {
         id: "local-1", tmdbId: null, mediaType: "movie", type: "film",
-        title: "Côte Émeraude", genre: "Aventure", year: "2026", rating: "8.9",
-        trending: true, videoUrl: "",
+        title: "Les Secrets de la Vanille — SAVA", genre: "Documentaire", year: "2026", rating: "9.2",
         img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&q=80",
         poster: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&q=80",
-        desc: "Sur la côte Nord de Madagascar, un voyage entre océan et légendes."
+        desc: "Immersion au cœur de la région SAVA, entre plantations de vanille, savoir-faire local et côtes sauvages de Madagascar."
       }
     ];
 
@@ -432,6 +515,8 @@
       user: localStorage.getItem("ketriky_user") || "",
       favs: JSON.parse(localStorage.getItem("ketriky_favs") || "[]"),
       customCatalog: JSON.parse(localStorage.getItem("ketriky_custom") || "[]"),
+      // Stockage séparé : { [itemId]: "https://youtube.com/... ou https://...mp4" }
+      fullMovies: JSON.parse(localStorage.getItem("ketriky_full_movies") || "{}"),
       tmdbCatalog: [],
       searchResults: null,
       heroId: null
@@ -442,6 +527,12 @@
         Authorization: `Bearer ${TMDB_CONFIG.readToken}`,
         Accept: "application/json"
       };
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
     }
 
     function normalizeTmdbItem(raw, forcedType = null) {
@@ -461,8 +552,6 @@
         genre: GENRE_MAP[genreId] || (mediaType === "tv" ? "Drama" : "Aventure"),
         year: dateStr.slice(0, 4),
         rating: Number(raw.vote_average || 0).toFixed(1),
-        trending: true,
-        videoUrl: "",
         img: backdrop || poster || FALLBACK_CATALOG[0].img,
         poster: poster || backdrop || FALLBACK_CATALOG[0].poster,
         desc: raw.overview || "Synopsis disponible sur TMDB."
@@ -477,10 +566,7 @@
           fetch(`${TMDB_CONFIG.baseUrl}/movie/popular?language=fr-FR&page=1`, { headers: tmdbHeaders() }),
           fetch(`${TMDB_CONFIG.baseUrl}/tv/popular?language=fr-FR&page=1`, { headers: tmdbHeaders() })
         ]);
-
-        if (!trendingRes.ok || !moviesRes.ok || !tvRes.ok) {
-          throw new Error("HTTP " + trendingRes.status);
-        }
+        if (!trendingRes.ok || !moviesRes.ok || !tvRes.ok) throw new Error("HTTP");
 
         const [trendingData, moviesData, tvData] = await Promise.all([
           trendingRes.json(), moviesRes.json(), tvRes.json()
@@ -489,19 +575,16 @@
         const map = new Map();
         (trendingData.results || []).filter(x => x.media_type === "movie" || x.media_type === "tv")
           .forEach(x => { const item = normalizeTmdbItem(x); map.set(item.id, item); });
-        (moviesData.results || [])
-          .forEach(x => { const item = normalizeTmdbItem(x, "movie"); if (!map.has(item.id)) map.set(item.id, item); });
-        (tvData.results || [])
-          .forEach(x => { const item = normalizeTmdbItem(x, "tv"); if (!map.has(item.id)) map.set(item.id, item); });
+        (moviesData.results || []).forEach(x => { const item = normalizeTmdbItem(x, "movie"); if (!map.has(item.id)) map.set(item.id, item); });
+        (tvData.results || []).forEach(x => { const item = normalizeTmdbItem(x, "tv"); if (!map.has(item.id)) map.set(item.id, item); });
 
         state.tmdbCatalog = Array.from(map.values());
-        const all = getAllCatalog();
-        state.heroId = all[0]?.id || null;
-        statusEl.textContent = `TMDB connecté • ${state.tmdbCatalog.length} titres chargés (fr-FR)`;
-      } catch (err) {
+        state.heroId = getAllCatalog()[0]?.id || null;
+        statusEl.textContent = `🌿 TMDB connecté • ${state.tmdbCatalog.length} titres • ${Object.keys(state.fullMovies).length} film(s) complet(s) configuré(s)`;
+      } catch {
         state.tmdbCatalog = FALLBACK_CATALOG;
         state.heroId = FALLBACK_CATALOG[0].id;
-        statusEl.textContent = "Mode secours local actif (vérifie ta connexion réseau TMDB).";
+        statusEl.textContent = "Mode local actif (vérifie ta connexion réseau).";
       }
       renderHero();
       render();
@@ -521,8 +604,11 @@
       const all = getAllCatalog();
       const item = all.find(x => x.id === state.heroId) || all[0];
       if (!item) return;
+      const hasFull = Boolean(state.fullMovies[item.id]);
       document.getElementById("hero").style.backgroundImage = `url('${item.img}')`;
-      document.getElementById("heroBadge").textContent = `${item.type.toUpperCase()} • ${item.genre} • ★ ${item.rating}`;
+      document.getElementById("heroBadge").textContent = hasFull
+        ? `🌿 RÉGION SAVA • FILM COMPLET DISPO • ★ ${item.rating}`
+        : `🌿 RÉGION SAVA • ${item.genre} • ★ ${item.rating}`;
       document.getElementById("heroTitle").textContent = item.title;
       document.getElementById("heroDesc").textContent = item.desc;
       document.getElementById("heroListBtn").textContent = state.favs.includes(item.id) ? "✓ Dans Ma Liste" : "+ Ma Liste";
@@ -556,9 +642,13 @@
     }
 
     function toggleHeroFav() { if (state.heroId) toggleFav(state.heroId); }
-    function playCurrentHero() {
+    function playHeroFull() {
       const item = getAllCatalog().find(x => x.id === state.heroId);
-      if (item) openPlayer(item);
+      if (item) openFullPlayer(item);
+    }
+    function playHeroTrailer() {
+      const item = getAllCatalog().find(x => x.id === state.heroId);
+      if (item) openTrailerPlayer(item);
     }
 
     let searchTimer = null;
@@ -572,10 +662,7 @@
       }
       searchTimer = setTimeout(async () => {
         try {
-          const res = await fetch(
-            `${TMDB_CONFIG.baseUrl}/search/multi?language=fr-FR&query=${encodeURIComponent(q)}`,
-            { headers: tmdbHeaders() }
-          );
+          const res = await fetch(`${TMDB_CONFIG.baseUrl}/search/multi?language=fr-FR&query=${encodeURIComponent(q)}`, { headers: tmdbHeaders() });
           const data = await res.json();
           state.searchResults = (data.results || [])
             .filter(x => x.media_type === "movie" || x.media_type === "tv")
@@ -591,6 +678,7 @@
       if (!items.length) return `<p style="color:var(--muted);">Aucun titre trouvé.</p>`;
       return `<div class="card-grid">` + items.map(item => `
         <div class="card" onclick="openDetail('${item.id}')">
+          ${state.fullMovies[item.id] ? `<span class="card-badge">FILM COMPLET</span>` : ""}
           <img class="card-img" src="${item.poster || item.img}" alt="${item.title}" loading="lazy" />
           <div class="card-body">
             <div class="card-title">${item.title}</div>
@@ -608,6 +696,7 @@
       const filtered = source.filter(item => {
         const matchTab =
           state.tab === "accueil" ||
+          (state.tab === "complets" && Boolean(state.fullMovies[item.id])) ||
           (state.tab === "films" && item.type === "film") ||
           (state.tab === "series" && item.type === "serie") ||
           (state.tab === "liste" && state.favs.includes(item.id));
@@ -617,18 +706,26 @@
 
       const main = document.getElementById("mainContent");
       if (state.searchResults !== null) {
-        main.innerHTML = `<section class="section-block"><h2 class="section-title">Résultats TMDB</h2>${createCardsHTML(filtered)}</section>`;
+        main.innerHTML = `<section class="section-block"><h2 class="section-title">Résultats de recherche</h2>${createCardsHTML(filtered)}</section>`;
         return;
       }
 
       if (state.tab === "accueil" && state.genre === "Tout") {
+        const fullList = source.filter(x => Boolean(state.fullMovies[x.id]));
         main.innerHTML = `
+          ${fullList.length ? `<section class="section-block"><h2 class="section-title">Films complets disponibles (YouTube / R2)</h2>${createCardsHTML(fullList)}</section>` : ""}
           <section class="section-block"><h2 class="section-title">Tendances de la semaine</h2>${createCardsHTML(source.slice(0, 12))}</section>
-          <section class="section-block"><h2 class="section-title">Films populaires</h2>${createCardsHTML(source.filter(x => x.type === "film").slice(0, 12))}</section>
-          <section class="section-block"><h2 class="section-title">Séries populaires</h2>${createCardsHTML(source.filter(x => x.type === "serie").slice(0, 12))}</section>
+          <section class="section-block"><h2 class="section-title">Films</h2>${createCardsHTML(source.filter(x => x.type === "film").slice(0, 12))}</section>
+          <section class="section-block"><h2 class="section-title">Séries</h2>${createCardsHTML(source.filter(x => x.type === "serie").slice(0, 12))}</section>
         `;
       } else {
-        const titles = { accueil: "Catalogue", films: "Films", series: "Séries", liste: "Ma Liste (Favoris)" };
+        const titles = {
+          accueil: "Catalogue",
+          complets: "Films complets (YouTube / MP4)",
+          films: "Films",
+          series: "Séries",
+          liste: "Ma Liste (Favoris)"
+        };
         main.innerHTML = `<section class="section-block"><h2 class="section-title">${titles[state.tab]}</h2>${createCardsHTML(filtered)}</section>`;
       }
     }
@@ -640,32 +737,55 @@
       document.getElementById("mTitle").textContent = item.title;
       document.getElementById("mMeta").textContent = `${item.type.toUpperCase()} • ${item.genre} • ${item.year} • ★ ${item.rating}`;
       document.getElementById("mDesc").textContent = item.desc;
-      document.getElementById("mPlayBtn").onclick = () => { closeModal("detailModal"); openPlayer(item); };
+
+      document.getElementById("mFullBtn").onclick = () => { closeModal("detailModal"); openFullPlayer(item); };
+      document.getElementById("mTrailerBtn").onclick = () => { closeModal("detailModal"); openTrailerPlayer(item); };
+
       const favBtn = document.getElementById("mFavBtn");
       favBtn.textContent = state.favs.includes(id) ? "✓ Dans Ma Liste" : "+ Ma Liste";
       favBtn.onclick = () => { toggleFav(id); openDetail(id); };
       document.getElementById("detailModal").classList.add("open");
     }
 
-    async function openPlayer(item) {
+    // LECTEUR 1 : FILM COMPLET (YOUTUBE OU MP4 DIRECT)
+    function openFullPlayer(item) {
+      const url = state.fullMovies[item.id];
       const container = document.getElementById("playerContainer");
-      container.innerHTML = `<h3 style="margin-bottom:10px;">${item.title}</h3><p style="color:var(--gold); font-size:0.85rem;">${state.eco ? "Mode Éco Data 480p" : "Qualité HD"} • Chargement...</p>`;
       document.getElementById("playerModal").classList.add("open");
 
-      if (item.videoUrl) {
+      if (!url) {
         container.innerHTML = `
-          <h3 style="margin-bottom:10px;">${item.title}</h3>
-          <video src="${item.videoUrl}" controls autoplay style="width:100%; max-height:65vh; border-radius:8px;"></video>
+          <h3 style="margin-bottom:10px; color:var(--vanilla);">${item.title}</h3>
+          <p style="color:var(--muted); margin-bottom:16px;">Aucun lien de film complet n'est encore configuré pour ce titre.</p>
+          <button class="btn-green" onclick="closePlayer(); openFullMovieModal('${item.id}')">+ Ajouter un lien YouTube / MP4</button>
         `;
         return;
       }
 
+      const ytId = extractYoutubeId(url);
+      if (ytId) {
+        container.innerHTML = `
+          <h3 style="margin-bottom:10px; color:var(--vanilla);">${item.title} — Film complet (YouTube)</h3>
+          <iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" style="width:100%; aspect-ratio:16/9; border:0; border-radius:8px;" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <h3 style="margin-bottom:10px; color:var(--vanilla);">${item.title} — Film complet ${state.eco ? "(Éco Data)" : ""}</h3>
+        <video src="${url}" controls autoplay style="width:100%; max-height:68vh; border-radius:8px;"></video>
+      `;
+    }
+
+    // LECTEUR 2 : BANDE-ANNONCE TMDB
+    async function openTrailerPlayer(item) {
+      const container = document.getElementById("playerContainer");
+      container.innerHTML = `<h3 style="margin-bottom:10px;">${item.title}</h3><p style="color:var(--vanilla);">Recherche de la bande-annonce TMDB...</p>`;
+      document.getElementById("playerModal").classList.add("open");
+
       if (item.tmdbId) {
         try {
-          const res = await fetch(
-            `${TMDB_CONFIG.baseUrl}/${item.mediaType}/${item.tmdbId}/videos?language=fr-FR`,
-            { headers: tmdbHeaders() }
-          );
+          const res = await fetch(`${TMDB_CONFIG.baseUrl}/${item.mediaType}/${item.tmdbId}/videos?language=fr-FR`, { headers: tmdbHeaders() });
           const data = await res.json();
           let trailer = (data.results || []).find(v => v.site === "YouTube" && v.type === "Trailer");
           if (!trailer) {
@@ -675,8 +795,8 @@
           }
           if (trailer) {
             container.innerHTML = `
-              <h3 style="margin-bottom:10px;">${item.title} — Bande-annonce</h3>
-              <iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1" style="width:100%; aspect-ratio:16/9; border:0; border-radius:8px;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+              <h3 style="margin-bottom:10px; color:var(--vanilla);">${item.title} — Bande-annonce TMDB</h3>
+              <iframe src="https://www.youtube.com/embed/${trailer.key}?autoplay=1" style="width:100%; aspect-ratio:16/9; border:0; border-radius:8px;" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
             `;
             return;
           }
@@ -685,13 +805,69 @@
 
       container.innerHTML = `
         <h3 style="margin-bottom:10px;">${item.title}</h3>
-        <p style="color:var(--muted);">Aucune bande-annonce YouTube trouvée et aucun lien vidéo configuré.</p>
+        <p style="color:var(--muted);">Aucune bande-annonce YouTube trouvée sur TMDB pour ce titre.</p>
       `;
     }
 
     function closePlayer() {
       document.getElementById("playerContainer").innerHTML = "";
       closeModal("playerModal");
+    }
+
+    // PARAMÉTRAGE FILMS COMPLETS
+    function openFullMovieModal(preselectId = null) {
+      const sel = document.getElementById("fullMovieSelect");
+      const all = getAllCatalog();
+      sel.innerHTML = all.map(x => `<option value="${x.id}">${x.title} (${x.year})</option>`).join("");
+      if (preselectId) sel.value = preselectId;
+      document.getElementById("fullMovieUrlInput").value = state.fullMovies[sel.value] || "";
+      sel.onchange = () => {
+        document.getElementById("fullMovieUrlInput").value = state.fullMovies[sel.value] || "";
+      };
+      renderFullMovieList();
+      document.getElementById("fullMovieModal").classList.add("open");
+    }
+
+    function saveFullMovieLink() {
+      const id = document.getElementById("fullMovieSelect").value;
+      const url = document.getElementById("fullMovieUrlInput").value.trim();
+      if (!id || !url) return;
+      state.fullMovies[id] = url;
+      localStorage.setItem("ketriky_full_movies", JSON.stringify(state.fullMovies));
+      renderFullMovieList();
+      renderHero();
+      render();
+      document.getElementById("statusBar").textContent = `🌿 Film complet enregistré • ${Object.keys(state.fullMovies).length} lien(s) actif(s)`;
+    }
+
+    function deleteFullMovieLink(id) {
+      delete state.fullMovies[id];
+      localStorage.setItem("ketriky_full_movies", JSON.stringify(state.fullMovies));
+      renderFullMovieList();
+      renderHero();
+      render();
+    }
+
+    function renderFullMovieList() {
+      const box = document.getElementById("fullMovieList");
+      const all = getAllCatalog();
+      const keys = Object.keys(state.fullMovies);
+      if (!keys.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:0.82rem;">Aucun film complet ajouté pour le moment.</p>`;
+        return;
+      }
+      box.innerHTML = keys.map(id => {
+        const item = all.find(x => x.id === id);
+        return `
+          <div class="link-item">
+            <div style="min-width:0;">
+              <div style="font-weight:700; color:var(--vanilla);">${item ? item.title : id}</div>
+              <div style="font-size:0.72rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:360px;">${state.fullMovies[id]}</div>
+            </div>
+            <button class="btn-secondary" style="padding:4px 9px; font-size:0.75rem;" onclick="deleteFullMovieLink('${id}')">Supprimer</button>
+          </div>
+        `;
+      }).join("");
     }
 
     function openTmdbModal() {
@@ -710,13 +886,15 @@
         const items = (data.results || []).filter(x => x.media_type === "movie" || x.media_type === "tv").slice(0, 6);
         window._modalTmdb = items.map(x => normalizeTmdbItem(x));
         box.innerHTML = window._modalTmdb.map((it, idx) => `
-          <div style="display:flex; gap:10px; align-items:center; background:var(--bg); padding:8px; border-radius:8px; border:1px solid var(--border);">
-            <img src="${it.poster}" alt="${it.title}" style="width:42px; height:62px; object-fit:cover; border-radius:4px;" />
-            <div style="flex:1;">
-              <div style="font-weight:700; font-size:0.88rem;">${it.title} (${it.year})</div>
-              <div style="font-size:0.75rem; color:var(--muted);">${it.type} • ★ ${it.rating}</div>
+          <div class="link-item">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <img src="${it.poster}" alt="${it.title}" style="width:40px; height:58px; object-fit:cover; border-radius:4px;" />
+              <div>
+                <div style="font-weight:700;">${it.title} (${it.year})</div>
+                <div style="font-size:0.74rem; color:var(--muted);">${it.type} • ★ ${it.rating}</div>
+              </div>
             </div>
-            <button class="btn-secondary" style="padding:6px 10px; font-size:0.78rem;" onclick="importToCustom(${idx})">Ajouter</button>
+            <button class="btn-secondary" style="padding:6px 10px; font-size:0.78rem;" onclick="importToCustom(${idx})">Importer</button>
           </div>
         `).join("") || `<p style="color:var(--muted); font-size:0.85rem;">Aucun résultat.</p>`;
       } catch {
@@ -727,7 +905,6 @@
     function importToCustom(idx) {
       const item = (window._modalTmdb || [])[idx];
       if (!item) return;
-      item.videoUrl = document.getElementById("tmdbVideoUrl").value.trim();
       state.customCatalog = [item, ...state.customCatalog.filter(x => x.id !== item.id)];
       localStorage.setItem("ketriky_custom", JSON.stringify(state.customCatalog));
       state.heroId = item.id;
