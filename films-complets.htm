@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KETRIKY — Films complets</title>
+  <style>
+    :root {
+      --bg: #0f0d0a;
+      --card: #1a1611;
+      --text: #fbf6ee;
+      --muted: #b6a690;
+      --vanilla: #e6b85c;
+      --green: #1f5c43;
+      --border: rgba(230, 184, 92, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #131b16 0%, var(--bg) 280px);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 22px 5% 60px;
+    }
+
+    /* HEADER SIMPLE */
+    header {
+      max-width: 1040px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      text-decoration: none;
+      color: var(--vanilla);
+      font-weight: 900;
+      letter-spacing: 2px;
+      font-size: 1.25rem;
+    }
+    .brand span {
+      color: #c8f5df;
+      font-size: 0.72rem;
+      letter-spacing: 0.8px;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .back-btn:hover { border-color: var(--vanilla); color: var(--vanilla); }
+
+    main { max-width: 1040px; margin: 0 auto; }
+
+    /* GRAND LECTEUR EN HAUT */
+    .stage {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage iframe, .stage video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+    .stage-empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .now-playing {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .now-playing h1 { font-size: 1.35rem; color: var(--vanilla); }
+    .now-playing p { color: var(--muted); font-size: 0.86rem; }
+
+    .badge {
+      background: rgba(31, 92, 67, 0.45);
+      border: 1px solid var(--vanilla);
+      color: #e6ffef;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* LISTE ÉPURÉE DES FILMS COMPLETS */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section-head h2 { font-size: 1.1rem; }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .row:hover { border-color: var(--vanilla); transform: translateY(-1px); }
+    .row.active { border-color: var(--vanilla); background: #221c15; }
+    .row-info { min-width: 0; flex: 1; }
+    .row-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 2px; }
+    .row-url {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 560px;
+    }
+    .row-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 13px;
+    }
+    .btn-play { background: var(--vanilla); color: #16120e; }
+    .btn-green { background: var(--green); color: #fff; border: 1px solid rgba(230,184,92,0.4); }
+    .btn-del { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-del:hover { color: #ff8080; border-color: #ff8080; }
+
+    /* BLOC AJOUT DISCRET */
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--vanilla);
+      font-size: 0.92rem;
+    }
+    .form-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 10px;
+    }
+    input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--vanilla); }
+
+    footer {
+      max-width: 1040px;
+      margin: 40px auto 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .row { flex-direction: column; align-items: flex-start; }
+      .row-actions { width: 100%; }
+      .btn-play { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="brand" href="./index.html">KETRIKY <span>• FILMS COMPLETS</span></a>
+    <a class="back-btn" href="./index.html">← Retour à l'accueil</a>
+  </header>
+
+  <main>
+    <!-- GRAND LECTEUR -->
+    <div class="stage" id="playerStage">
+      <div class="stage-empty">
+        Sélectionne un film complet ci-dessous pour lancer la lecture 🌿
+      </div>
+    </div>
+
+    <div class="now-playing">
+      <div>
+        <h1 id="nowTitle">Prêt à regarder</h1>
+        <p id="nowSub">Compatible liens YouTube (test) et fichiers .mp4 (Cloudflare R2)</p>
+      </div>
+      <span class="badge" id="nowBadge">SAVA • MADAGASCAR</span>
+    </div>
+
+    <!-- LISTE SIMPLE -->
+    <div class="section-head">
+      <h2>Tous les films complets</h2>
+      <span style="font-size:0.84rem; color:var(--muted);" id="countLabel">0 titre</span>
+    </div>
+
+    <div class="list" id="moviesList"></div>
+
+    <!-- AJOUT RAPIDE -->
+    <details>
+      <summary>+ Ajouter un film complet (YouTube ou .mp4)</summary>
+      <div class="form-grid">
+        <input type="text" id="titleInput" placeholder="Titre du film" />
+        <input type="text" id="urlInput" placeholder="https://www.youtube.com/watch?v=... ou .mp4" />
+        <button class="btn-green" onclick="addMovie()">Ajouter</button>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    KETRIKY — Édition SAVA / Vanille • Page dédiée aux films complets
+  </footer>
+
+  <script>
+    const fullMovies = JSON.parse(localStorage.getItem("ketriky_full_movies") || "{}");
+    const customCatalog = JSON.parse(localStorage.getItem("ketriky_custom") || "[]");
+    const customTitles = JSON.parse(localStorage.getItem("ketriky_full_titles") || "{}");
+
+    let activeId = null;
+
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function getTitle(id) {
+      if (customTitles[id]) return customTitles[id];
+      const found = customCatalog.find(x => x.id === id);
+      if (found) return found.title;
+      return id.replace(/^(movie|tv)-/, "Film #");
+    }
+
+    function saveAll() {
+      localStorage.setItem("ketriky_full_movies", JSON.stringify(fullMovies));
+      localStorage.setItem("ketriky_full_titles", JSON.stringify(customTitles));
+    }
+
+    function playMovie(id) {
+      const url = fullMovies[id];
+      if (!url) return;
+      activeId = id;
+
+      const stage = document.getElementById("playerStage");
+      const title = getTitle(id);
+      const ytId = extractYoutubeId(url);
+
+      if (ytId) {
+        stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+        document.getElementById("nowBadge").textContent = "YOUTUBE";
+      } else {
+        stage.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+        document.getElementById("nowBadge").textContent = "VIDÉO MP4";
+      }
+
+      document.getElementById("nowTitle").textContent = title;
+      document.getElementById("nowSub").textContent = url;
+      renderList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function addMovie() {
+      const title = document.getElementById("titleInput").value.trim();
+      const url = document.getElementById("urlInput").value.trim();
+      if (!title || !url) return;
+
+      const id = "full-" + Date.now();
+      fullMovies[id] = url;
+      customTitles[id] = title;
+      saveAll();
+
+      document.getElementById("titleInput").value = "";
+      document.getElementById("urlInput").value = "";
+      renderList();
+      playMovie(id);
+    }
+
+    function removeMovie(id) {
+      delete fullMovies[id];
+      delete customTitles[id];
+      saveAll();
+      if (activeId === id) {
+        activeId = null;
+        document.getElementById("playerStage").innerHTML = `<div class="stage-empty">Sélectionne un film complet ci-dessous pour lancer la lecture 🌿</div>`;
+        document.getElementById("nowTitle").textContent = "Prêt à regarder";
+      }
+      renderList();
+    }
+
+    function renderList() {
+      const box = document.getElementById("moviesList");
+      const keys = Object.keys(fullMovies);
+      document.getElementById("countLabel").textContent = `${keys.length} titre${keys.length > 1 ? "s" : ""}`;
+
+      if (!keys.length) {
+        box.innerHTML = `<div class="row"><div class="row-info"><div class="row-title">Aucun film complet pour le moment</div><div class="row-url">Ouvre « + Ajouter un film complet » ci-dessous pour coller ton premier lien YouTube ou .mp4.</div></div></div>`;
+        return;
+      }
+
+      box.innerHTML = keys.map(id => `
+        <div class="row ${activeId === id ? "active" : ""}">
+          <div class="row-info">
+            <div class="row-title">${getTitle(id)}</div>
+            <div class="row-url">${fullMovies[id]}</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn-play" onclick="playMovie('${id}')">▶ Regarder</button>
+            <button class="btn-del" onclick="removeMovie('${id}')">Supprimer</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    renderList();
+    const firstKey = Object.keys(fullMovies)[0];
+    if (firstKey) playMovie(firstKey);
+  </script>
+</body>
+</html>
